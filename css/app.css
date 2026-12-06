@@ -25,8 +25,8 @@ body {
   overflow-x: clip; -webkit-tap-highlight-color: transparent;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-/* Pendant un exercice au doigt : pas de défilement ni de rebond de la page. */
-body.lock { overflow: hidden; overscroll-behavior: none; }
+/* Pendant un exercice au doigt : pas de rebond de la page (le défilement est bloqué en JS, voir coord.js). */
+body.lock { overscroll-behavior: none; }
 
 .band { padding: clamp(16px, 4vw, 40px) max(5vw, 16px); max-width: 980px; margin: 0 auto; }
 .top { border-bottom: 1px solid var(--line); }
@@ -40,6 +40,8 @@ nav a[aria-current=page] { background: var(--panel); }
 h1 { font: 600 clamp(32px, 6vw, 46px)/1.05 "Barlow Condensed", sans-serif; margin: 0 0 6px; text-wrap: balance; }
 h2 { font: 600 26px/1.1 "Barlow Condensed", sans-serif; margin: 28px 0 12px; }
 .resh { margin-top: 0; }
+.running > .sub, .running > .crumb { display: none; }
+.running > h1 { font-size: 26px; margin-bottom: 10px; }
 .sub { color: var(--mute); margin: 0 0 20px; max-width: 62ch; }
 .kicker { font: 600 16px "Barlow Condensed", sans-serif; text-transform: uppercase; letter-spacing: 1px; color: var(--acc); margin: 0 0 4px; }
 .crumb { margin: 0 0 8px; }
@@ -143,6 +145,19 @@ input[type=text] {
 .fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lamp { width: 44px; height: 44px; border-radius: 50%; background: var(--line); border: 3px solid var(--mute); flex: none; }
 .lamp.on { background: var(--acc); border-color: var(--acc); }
+.ctrl { margin-top: 12px; flex-wrap: nowrap; }
+.eqbs { display: flex; gap: 8px; margin-left: auto; }
+@media (max-width: 600px) { .fig { height: min(105vw, 440px); } }
+.ctrl .btn { min-height: 52px; min-width: 76px; }
+.eq { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 4px 14px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 600 26px "Barlow Condensed", sans-serif; pointer-events: none; font-variant-numeric: tabular-nums; }
+.tog { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -6px 0 12px; cursor: pointer; }
+.tog input { width: 22px; height: 22px; accent-color: var(--acc); }
+
+/* Temps de réaction */
+.rz { display: grid; place-items: center; width: 100%; height: min(60vh, 360px); border-radius: 16px; border: 0; cursor: pointer; font: 600 clamp(24px, 6vw, 34px)/1.2 "Barlow Condensed", sans-serif; padding: 16px; touch-action: none; user-select: none; -webkit-user-select: none; transition: none; }
+.rz.idle, .rz.pause { background: var(--panel); color: var(--ink); border: 1px solid var(--line); }
+.rz.wait { background: #9b2c22; color: #fff; }
+.rz.go { background: #0b8f4d; color: #fff; }
 
 .note { font-size: 14px; color: var(--mute); margin: 0; max-width: 70ch; }
 .hide { display: none !important; }

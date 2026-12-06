@@ -8,5 +8,6 @@ import suites from './suites.js';
 import codage from './codage.js';
 import attention from './attention.js';
 import coord from './coord.js';
+import reaction from './reaction.js';
 
-export default [rotation, cubeseq, comptage, calc, suites, codage, attention, coord];
+export default [rotation, cubeseq, comptage, calc, suites, codage, attention, coord, reaction];

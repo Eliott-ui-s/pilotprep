@@ -19,11 +19,16 @@ function fmtDate(iso) {
   const days = Math.round((new Date(today.toDateString()) - new Date(d.toDateString())) / 864e5);
   return days === 0 ? 'aujourd\'hui' : days === 1 ? 'hier' : 'le ' + dateFmt.format(d);
 }
-const levelOf = m => m.levels ? (store.pref('lvl.' + m.id) ?? m.levels[m.defLevel || 0].id) : null;
+// Niveau enregistré ; une option (ex. 3e tâche) ajoute sa lettre au niveau : '2' → '2c'.
+const levelOf = m => {
+  const l = m.levels ? (store.pref('lvl.' + m.id) ?? m.levels[m.defLevel || 0].id) : null;
+  return m.toggle && store.pref('tog.' + m.id) ? (l ?? '') + m.toggle.id : l;
+};
 const crumb = '<p class="crumb"><a href="#/">← Accueil</a></p>';
 
 function route() {
   if (cleanup) { cleanup(); cleanup = null; }
+  app.classList.remove('running');
   window.scrollTo(0, 0);
   const [, a, b] = (location.hash.slice(1) || '/').split('/');
   if (a === 'm' && byId[b]) return showModule(byId[b]);
@@ -61,14 +66,19 @@ function showModule(m) {
   const rec = () => { const b = store.best(m.id, m.better, levelOf(m)); return b == null ? '' : 'Record : ' + m.fmt(b); };
   app.innerHTML = `${crumb}<h1>${m.name}</h1><p class="sub">${m.intro || m.desc}</p>
     <div class="setup">${levelPicker(m, () => { app.querySelector('.rec').textContent = rec(); })}
+    ${m.toggle ? `<label class="tog"><input type="checkbox" class="togc" ${store.pref('tog.' + m.id) ? 'checked' : ''}> ${m.toggle.label}</label>` : ''}
     <div class="row"><button class="btn go" type="button">Démarrer</button><span class="sub rec" style="margin:0">${rec()}</span></div></div>
     <section class="card run hide"></section>`;
   const run = app.querySelector('.run');
+  const tg = app.querySelector('.togc');
+  if (tg) tg.onchange = () => { store.pref('tog.' + m.id, tg.checked); app.querySelector('.rec').textContent = rec(); };
   app.querySelector('.go').onclick = () => {
     app.querySelector('.setup').classList.add('hide');
     run.classList.remove('hide');
+    app.classList.add('running'); // masque l'introduction : l'exercice tient dans l'écran du téléphone
+    window.scrollTo(0, 0);
     cleanup = runModule(run, m, { level: levelOf(m) }, (e, res) => {
-      cleanup = null;
+      cleanup = null; app.classList.remove('running');
       if (!e) return showModule(m);
       run.innerHTML = resultsHTML(m, e, res) +
         `<div class="row" style="margin-top:16px"><button class="btn again" type="button">Recommencer</button><a class="btn alt" href="#/">Accueil</a></div>`;
@@ -91,6 +101,7 @@ function showDaily() {
     const m = plan[idx].m;
     run.innerHTML = `<p class="kicker">${idx + 1} / ${plan.length} · ${m.name}</p><p class="sub">${m.intro || m.desc}</p><div class="inner"></div>`;
     const inner = run.querySelector('.inner');
+    run.scrollIntoView({ block: 'start' });
     cleanup = runModule(inner, m, { level: levelOf(m), short: true }, (e, res) => {
       cleanup = null;
       if (e) done.push([m, e]);

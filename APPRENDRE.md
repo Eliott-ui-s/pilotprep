@@ -145,3 +145,13 @@ Dans le plan (a, b), toutes les faces de cubes sont des losanges formés de **de
 **Comptage.** Un dessin en perspective peut cacher des cubes. On impose donc : pas de cube en l'air, et une colonne n'est jamais plus haute que celle juste derrière. Le nombre de cubes est la somme des hauteurs des colonnes (la vue de dessus montrée après la réponse). Pour *prouver* que la réponse est unique, les tests énumèrent **tous** les empilements possibles d'une taille donnée (plusieurs milliers), dessinent chacun, et vérifient que deux empilements qui donnent exactement le même dessin ont toujours le même nombre de cubes.
 
 **Suite de cubes.** Chaque face est repérée par son **vecteur normal** (perpendiculaire à la face, vers l'extérieur) : +x, −x, +y, −y, +z, −z. Tourner le cube avec la matrice M envoie le symbole de la face de normale n sur la face de normale M·n. On ne voit que les faces +x, +y, +z. Le générateur se met à la place du joueur : pour chacun des 6 quarts de tour possibles, il reconstitue ce qu'on peut savoir du cube à partir des seules faces vues, élimine les quarts de tour contradictoires, et garde la question seulement si une seule 4e image est possible. Les symboles choisis sont identiques après un quart de tour (disque, carré, croix…), pour que l'orientation du dessin sur la face ne compte pas.
+
+---
+
+## 14. Coordination et réflexes (`js/modules/coord.js`, `js/modules/reaction.js`)
+
+**Plusieurs doigts.** Sur écran tactile, chaque doigt est un « pointeur » avec un numéro (`pointerId`). La coordination suit seulement le premier doigt posé sur la zone : l'autre pouce peut appuyer sur les boutons sans perturber le suivi. Pour que la page ne défile pas sous le doigt, on annule l'événement `touchmove` (`preventDefault`) pendant l'exercice, et la zone a `touch-action: none`.
+
+**Temps de réaction.** On mesure l'écart entre l'instant où la zone devient verte et l'appui, avec `performance.now()` (précis à la fraction de milliseconde). Le délai avant le vert est tiré au hasard entre 1,5 et 4 s : impossible de le prévoir en comptant. Un appui avant le vert, ou moins de 100 ms après, est une **anticipation** : la lumière met déjà environ 100 ms à être perçue et transformée en mouvement, donc un appui plus rapide est forcément une devinette.
+
+**Moyenne ou médiane ?** La moyenne est sensible aux valeurs extrêmes : un seul essai distrait à 900 ms fait monter la moyenne de 8 essais de presque 90 ms. La **médiane** (la valeur du milieu une fois les essais triés) ne bouge presque pas. C'est pour ça que l'écran de résultats affiche les deux.
