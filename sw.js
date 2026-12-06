@@ -6,7 +6,7 @@
 // Tous les fichiers JS étant importés au premier
 // lancement, ils sont tous mis en cache dès la première visite.
 
-const CACHE = 'pilotprep-v1';
+const CACHE = 'pilotprep-v2';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -27,7 +27,10 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !fonts) return;
   e.respondWith(caches.open(CACHE).then(async cache => {
     const cached = await cache.match(req, { ignoreSearch: true });
-    const fresh = fetch(req).then(res => {
+    // « no-cache » : le navigateur redemande toujours au serveur si le fichier a changé
+    // (GitHub Pages autorise sinon 10 min de copie locale, et une mise à jour pourrait
+    // mélanger anciens et nouveaux fichiers). Si rien n'a changé, la réponse est minuscule.
+    const fresh = (fonts ? fetch(req) : fetch(req.url, { cache: 'no-cache' })).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
       return res;
     });
