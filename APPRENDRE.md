@@ -93,3 +93,55 @@ Le tableau associe 9 symboles à 9 chiffres : chaque symbole a un chiffre, et ch
 ## 9. Attention : une probabilité par case (`js/gen/attention.js`)
 
 Chaque case contient la cible avec une probabilité *p* (entre 12 % et 28 %), sinon un caractère voisin. Le nombre de cibles suit alors une **loi binomiale** B(*n*, *p*) : pour une grille de 48 cases et *p* = 0,2, on en attend en moyenne *n·p* ≈ 9,6. Les caractères choisis sont des images les uns des autres par **symétrie** : b ↔ d (miroir gauche-droite), b ↔ p (miroir haut-bas), b ↔ q (demi-tour). C'est ce qui rend l'exercice difficile.
+
+---
+
+## 10. Coordonnées dans l'espace et vecteurs (`js/gen/space.js`)
+
+Un point de l'espace a trois coordonnées (x, y, z) dans un repère orthonormé : x et y à plat, z vers le haut. Un cube de côté 1 est repéré par son coin (x, y, z) entier ; il occupe tous les points de [x ; x+1] × [y ; y+1] × [z ; z+1].
+
+Une forme faite de cubes collés (un **polycube**) est simplement une liste de triplets. Deux cubes sont collés s'ils diffèrent de 1 sur une seule coordonnée : ce sont les 6 vecteurs (±1, 0, 0), (0, ±1, 0), (0, 0, ±1) de `DIRS`.
+
+**Normaliser** une forme = la translater (ajouter le même vecteur à tous les cubes) pour que les plus petites coordonnées valent 0, puis trier la liste. Deux formes qui ne diffèrent que par une translation ont alors exactement la même écriture.
+
+## 11. Matrices de rotation
+
+Une rotation de l'espace qui fixe l'origine est une application linéaire : elle est entièrement décrite par une **matrice 3×3** M, et l'image du vecteur v est le produit M·v :
+
+```
+| a b c |   | x |   | a·x + b·y + c·z |
+| d e f | · | y | = | d·x + e·y + f·z |
+| g h i |   | z |   | g·x + h·y + i·z |
+```
+
+Les colonnes de M sont les images des vecteurs de base. Par exemple, le quart de tour autour de l'axe z envoie x sur y et y sur −x :
+
+```
+RZ = | 0 -1 0 |      RZ·(1,0,0) = (0,1,0)
+     | 1  0 0 |      RZ·(0,1,0) = (-1,0,0)
+     | 0  0 1 |      RZ·(0,0,1) = (0,0,1)
+```
+
+C'est la matrice de rotation d'angle θ du plan, `[[cos θ, −sin θ], [sin θ, cos θ]]`, avec θ = 90° (cos = 0, sin = 1), complétée par z inchangé.
+
+**Composer** deux rotations (faire A puis B) correspond au produit de matrices B·A. **Pourquoi 24 rotations ?** Une rotation qui laisse le cube en place envoie la face du dessus sur l'une des 6 faces, puis on peut encore tourner d'un quart de tour autour de cet axe (4 choix) : 6 × 4 = 24. Le code les trouve en composant RX, RY, RZ jusqu'à ne plus rien trouver de neuf, et les tests vérifient qu'il y en a bien 24, toutes de **déterminant 1** et **orthogonales** (M·ᵗM = I : elles conservent les longueurs).
+
+**Rotation ou miroir ?** Un miroir (x, y, z) → (−x, y, z) a pour matrice diag(−1, 1, 1), de déterminant **−1**. Or le déterminant d'un produit est le produit des déterminants : en enchaînant des rotations (déterminant 1), on n'obtient jamais un déterminant −1. Une forme « chirale » (comme ta main gauche et ta main droite) ne peut donc pas être tournée en son miroir. C'est tout le piège de l'exercice de rotation mentale.
+
+**Même forme ?** On calcule la *forme canonique* : on applique les 24 rotations, on normalise chaque résultat, et on garde la plus petite écriture (ordre alphabétique). Deux formes sont superposables par rotation ⇔ même forme canonique. Les tests revérifient chaque question en essayant explicitement les 24 rotations.
+
+## 12. Projection isométrique
+
+Dessiner en 2D, c'est **projeter**. En vue isométrique, on projette parallèlement à la direction (1, 1, 1) : les trois axes apparaissent à 120° les uns des autres, avec la même longueur. Le point (X, Y, Z) va sur
+
+  a = X − Z, b = Y − Z, puis à l'écran : x_écran = (a − b)·cos 30°, y_écran = (a + b)/2.
+
+Vérification : (0, 0, 1) donne a = b = −1, donc x_écran = 0 et y_écran = −1 : z monte bien (l'axe y de l'écran est vers le bas).
+
+Dans le plan (a, b), toutes les faces de cubes sont des losanges formés de **deux triangles** d'un même réseau. Pour savoir ce qu'on voit, on « peint » triangle par triangle, en gardant pour chaque triangle la face du cube le plus proche de l'œil, c'est-à-dire de profondeur x + y + z la plus grande (c'est la coordonnée le long de (1, 1, 1)). Les tests contrôlent ce rendu par un **lancer de rayon** : depuis l'œil vers le centre de chaque triangle, on avance par petits pas jusqu'au premier cube touché, et on vérifie que c'est bien celui dessiné.
+
+## 13. Comptage sans ambiguïté et suite de cubes
+
+**Comptage.** Un dessin en perspective peut cacher des cubes. On impose donc : pas de cube en l'air, et une colonne n'est jamais plus haute que celle juste derrière. Le nombre de cubes est la somme des hauteurs des colonnes (la vue de dessus montrée après la réponse). Pour *prouver* que la réponse est unique, les tests énumèrent **tous** les empilements possibles d'une taille donnée (plusieurs milliers), dessinent chacun, et vérifient que deux empilements qui donnent exactement le même dessin ont toujours le même nombre de cubes.
+
+**Suite de cubes.** Chaque face est repérée par son **vecteur normal** (perpendiculaire à la face, vers l'extérieur) : +x, −x, +y, −y, +z, −z. Tourner le cube avec la matrice M envoie le symbole de la face de normale n sur la face de normale M·n. On ne voit que les faces +x, +y, +z. Le générateur se met à la place du joueur : pour chacun des 6 quarts de tour possibles, il reconstitue ce qu'on peut savoir du cube à partir des seules faces vues, élimine les quarts de tour contradictoires, et garde la question seulement si une seule 4e image est possible. Les symboles choisis sont identiques après un quart de tour (disque, carré, croix…), pour que l'orientation du dessin sur la face ne compte pas.
