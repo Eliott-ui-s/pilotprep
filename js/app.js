@@ -7,6 +7,7 @@
 //   #/sport       Luc Léger, maintien, tractions
 //   #/progres     graphiques, badges
 //   #/donnees     export / import des données
+//   #/compte      connexion et synchronisation des stats
 // Changer de # ne recharge pas la page : on redessine juste le contenu de <main>.
 
 import MODS, { PHASES, SIMS } from './modules/index.js';
@@ -17,6 +18,8 @@ import { lineChart } from './core/chart.js';
 import { streak, bestStreak, lastDays, totalXP, xpOf, grade, badges, readiness, dayKey } from './core/motivation.js';
 import { showParcours } from './pages/parcours.js';
 import { showSport } from './pages/sport.js';
+import { showCompte, syncLine } from './pages/compte.js';
+import * as sync from './core/sync.js';
 
 const app = document.getElementById('app');
 const byId = Object.fromEntries(MODS.map(m => [m.id, m]));
@@ -41,12 +44,16 @@ const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 /** Pendant un exercice : intro et barre de navigation masquées (l'exercice tient dans l'écran). */
 function setRunning(on) { app.classList.toggle('running', on); document.body.classList.toggle('running', on); if (on) window.scrollTo(0, 0); }
 
+let current = '', pendingAuth = null;
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
 function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   setRunning(false);
   window.scrollTo(0, 0);
   const [, a, b] = (location.hash.slice(1) || '/').split('/');
-  const tab = ['parcours', 'sport', 'progres', 'donnees'].includes(a) ? (a === 'donnees' ? 'progres' : a) : '';
+  current = a || '';
+  const tab = ['parcours', 'sport', 'progres', 'donnees', 'compte'].includes(a) ? (a === 'donnees' || a === 'compte' ? 'progres' : a) : '';
   document.querySelectorAll('.tabbar a').forEach(l => l.dataset.r === tab ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
   if (a === 'm' && byId[b]) return showModule(byId[b]);
   if (a === 'jour') return showSeries('jour');
@@ -55,6 +62,7 @@ function route() {
   if (a === 'sport') { cleanup = showSport(app); return; }
   if (a === 'progres') return showProgress();
   if (a === 'donnees') return showData();
+  if (a === 'compte') { cleanup = showCompte(app, pendingAuth || {}); pendingAuth = null; return; }
   showHome();
 }
 
@@ -94,6 +102,7 @@ function showHome() {
 
   <div class="cal" role="img" aria-label="Entraînements des 4 dernières semaines">${days.map(d => `<i class="${d.n ? (d.n > 2 ? 'l3' : 'l' + d.n) : ''}${d.k === dayKey(new Date()) ? ' today' : ''}" title="${d.k} : ${d.n} séance(s)"></i>`).join('')}</div>
   <p class="callg">4 dernières semaines · record de série : ${plural(bestStreak(hist), 'jour')}</p>
+  ${sync.enabled() && !sync.status().email ? '<p class="callg"><a href="#/compte">Crée un compte pour retrouver tes stats sur tous tes appareils →</a></p>' : ''}
 
   ${PHASES.map(ph => {
     const mods = MODS.filter(m => m.phase === ph.id), r = readiness(mods, hist);
@@ -223,7 +232,11 @@ function showProgress() {
       <div><small>Séances (tous niveaux)</small><strong>${all.length}</strong></div></div></section>`;
   }).filter(Boolean);
   const never = MODS.filter(m => !hist.some(e => e.m === m.id));
+  const st = sync.status();
   app.innerHTML = `${crumb}<h1>Progrès</h1>
+    ${!st.enabled ? '' : st.email
+      ? `<p class="acct"><a href="#/compte">Compte : ${esc(st.email)} · ${esc(syncLine(st))}</a></p>`
+      : '<a class="acctcta" href="#/compte"><strong>Retrouve tes stats partout</strong><span>Crée un compte ou connecte-toi : tes séances seront sauvegardées en ligne.</span></a>'}
     <section class="hero"><div class="hstat wide"><small>Grade</small><strong class="gname">${g.name}</strong><span class="xpbar"><i style="width:${Math.round(g.frac * 100)}%"></i></span><span>${g.xp} pts${g.next ? ` · ${g.toNext} avant « ${g.next} »` : ''}</span></div>
       <div class="hstat"><small>Séances</small><strong>${hist.length}</strong><span>au total</span></div>
       <div class="hstat"><small>Série</small><strong>${streak(hist)}</strong><span>record : ${plural(bestStreak(hist), 'jour')}</span></div></section>
@@ -237,7 +250,7 @@ function showProgress() {
 
 function showData() {
   app.innerHTML = `${crumb}<h1>Mes données</h1>
-    <p class="sub">Tout est enregistré sur ce téléphone uniquement. Pour sauvegarder ou changer d'appareil : copie le texte ci-dessous et garde-le (notes, e-mail à toi-même). Pour restaurer : colle un texte exporté puis « Importer ».</p>
+    <p class="sub">${sync.status().email ? 'Tes données sont sauvegardées dans ton <a href="#/compte">compte</a>. Tu peux aussi en garder une copie en texte' : 'Tout est enregistré sur cet appareil uniquement (ou dans ton <a href="#/compte">compte</a> si tu te connectes). Pour sauvegarder ou changer d\'appareil sans compte'} : copie le texte ci-dessous et garde-le (notes, e-mail à toi-même). Pour restaurer : colle un texte exporté puis « Importer ».</p>
     <h2>Exporter</h2>
     <textarea class="data" readonly rows="6" aria-label="Données exportées">${store.exportJSON().replace(/</g, '&lt;')}</textarea>
     <div class="row" style="margin-top:8px"><button class="btn copy" type="button">Copier</button><span class="sub cmsg" style="margin:0"></span></div>
@@ -260,8 +273,20 @@ function showData() {
   };
 }
 
+// Retour depuis un lien reçu par e-mail (confirmation du compte, mot de passe oublié).
+const auth = sync.parseAuthHash(location.hash);
+if (auth) {
+  if (auth.session) sync.adoptSession(auth.session);
+  pendingAuth = auth.error ? { message: 'Lien invalide ou expiré : ' + auth.error, ko: true }
+    : { recovery: auth.type === 'recovery', message: auth.type === 'recovery' ? 'Choisis ton nouveau mot de passe ci-dessous.' : 'Adresse confirmée : tu es connecté.' };
+  history.replaceState(null, '', location.pathname + '#/compte'); // retire les jetons de l'adresse
+}
+// Des séances d'un autre appareil arrivent : on redessine l'accueil ou les progrès (jamais pendant un exercice).
+sync.onPulled(() => { if (!document.body.classList.contains('running') && (current === '' || current === 'progres')) route(); });
+
 window.addEventListener('hashchange', route);
 route();
+sync.startAutoSync();
 
 // Service worker : permet à l'app de fonctionner hors ligne une fois installée.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

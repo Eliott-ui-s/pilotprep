@@ -230,3 +230,18 @@ Presque tous les problèmes de vol se ramènent à la **proportionnalité** (« 
 - **Conversions** : 1 mille nautique (NM) = 1,852 km ; 1 pied (ft) ≈ 0,3048 m, donc 1000 ft ≈ 300 m.
 
 Chaque générateur fabrique d'abord des nombres qui « tombent juste », puis une fonction `check()` refait le calcul autrement. Les tests vérifient les deux sur des milliers de tirages.
+
+## 21. Comptes et synchronisation (`js/core/sync.js`)
+
+**Client et serveur.** Jusqu'ici, tout se passait dans le téléphone (le **client**). Pour retrouver ses stats sur un autre appareil, il faut une copie sur un **serveur**, un ordinateur toujours allumé quelque part. On utilise Supabase : une base de données avec un système de comptes, qu'on interroge avec de simples requêtes web (`fetch`), comme une page qui en charge une autre.
+
+**Le jeton de connexion (JWT).** Quand tu te connectes, le serveur renvoie un **jeton** : un texte en trois morceaux `en-tête.contenu.signature`, chacun codé en base64 (64 symboles : lettres, chiffres, `-` et `_`). Le contenu dit qui tu es (`sub` = ton identifiant) et jusqu'à quand le jeton est valable (`exp`). La signature est calculée avec une clé secrète que seul le serveur connaît : si quelqu'un modifie le contenu, la signature ne correspond plus et le serveur refuse. L'app envoie ce jeton avec chaque requête, au lieu de ton mot de passe, et en demande un nouveau toutes les heures.
+
+**Qui peut lire quoi ?** La clé de l'app est publique (n'importe qui peut lire le code d'une page web). La sécurité vient de la base elle-même : une règle (`supabase.sql`) dit « une ligne n'est visible et modifiable que si son `user_id` est celui du jeton ». C'est la *Row Level Security* (sécurité ligne par ligne).
+
+**Fusionner deux copies.** Imagine que tu t'entraînes dans le train sans réseau sur ton téléphone, puis le soir sur l'ordinateur. Aucune des deux copies n'est « la bonne » : il faut les **fusionner**. Les séances forment un **ensemble** (chaque séance est reconnue par son module et sa date à la milliseconde), et la fusion est la **réunion** A ∪ B. Cette opération a trois propriétés utiles :
+- **commutative** : A ∪ B = B ∪ A (peu importe quel appareil synchronise en premier) ;
+- **associative** : (A ∪ B) ∪ C = A ∪ (B ∪ C) (avec trois appareils, l'ordre des synchros ne change rien) ;
+- **idempotente** : A ∪ A = A (synchroniser deux fois ne crée pas de doublons).
+
+Grâce à elles, tous les appareils finissent avec les mêmes séances. Les tests le vérifient sur des centaines de tirages au hasard (et ils ont trouvé un piège : deux séances à la même milliseconde devaient être triées aussi par module, sinon l'ordre dépendait de l'appareil). Pour les réglages, on ne peut pas tout garder (une seule date d'objectif) : la version modifiée le plus récemment gagne.

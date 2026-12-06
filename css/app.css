@@ -294,5 +294,22 @@ label { cursor: pointer; }
 @media (max-width: 420px) { .lzone { grid-template-columns: repeat(2, 1fr); } }
 .card + .card { margin-top: 14px; }
 
+/* Compte */
+.fld { display: grid; gap: 4px; font-weight: 500; margin-bottom: 14px; max-width: 24em; }
+.fld small { font-weight: 400; color: var(--mute); }
+input[type=email], input[type=password] {
+  font-size: 17px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.auth .link { text-align: left; }
+.mail { overflow-wrap: anywhere; }
+.acct { margin: 0 0 14px; font-size: 15px; }
+.acct a { color: var(--sky); text-decoration: none; }
+.acctcta { display: grid; gap: 2px; margin: 4px 0 16px; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--sky); color: var(--ink); text-decoration: none; max-width: 520px; }
+.acctcta strong { font: 600 22px "Barlow Condensed", sans-serif; color: var(--sky); }
+.acctcta span { color: var(--mute); font-size: 15px; }
+button:disabled { opacity: .6; cursor: default; }
+input:focus-visible, select:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+
 .note { font-size: 14px; color: var(--mute); margin: 0; max-width: 70ch; }
 .hide { display: none !important; }
