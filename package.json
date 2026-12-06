@@ -1,0 +1,10 @@
+{
+  "name": "pilotprep",
+  "private": true,
+  "type": "module",
+  "description": "Indique à Node que les fichiers .js utilisent import/export (aucune dépendance).",
+  "scripts": {
+    "test": "node tests/run.js",
+    "serve": "node tools/serve.js 8080"
+  }
+}
