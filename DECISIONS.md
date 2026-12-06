@@ -21,3 +21,9 @@ Chaque fois qu'un choix n'était pas évident, j'ai pris le plus simple et je le
 - **Hors ligne** : le service worker va d'abord chercher la version à jour sur le réseau (pour que les mises à jour arrivent tout de suite) et garde une copie de chaque fichier pour le mode hors ligne ; les polices Google sont servies depuis le cache. Pas de liste de fichiers à tenir à jour : tous les modules sont importés au premier lancement, donc mis en cache.
 - **Thème** : suit le réglage du téléphone via `prefers-color-scheme` (plutôt que `light-dark()`, pour marcher sur des iPhone moins récents).
 - **Identité Git** : aucune n'était configurée. J'ai mis, pour ce dépôt seulement, le nom « Eliott » et une adresse e-mail neutre `eliott@users.noreply.github.com` (pour ne pas publier ta vraie adresse sur GitHub). Tu peux la changer : `git config user.email "…"`.
+
+## Mise en ligne
+- **`gh` n'est pas installé** sur cet ordinateur et je ne crée pas de compte ni de dépôt à ta place : la mise en ligne se fait en 4 étapes décrites dans `README.md` (créer le dépôt sur github.com, `git push`, activer Pages).
+- **`.nojekyll`** : fichier vide qui dit à GitHub Pages de servir les fichiers tels quels (sans traitement Jekyll).
+- Toutes les adresses de l'app sont **relatives** (`./`, `sw.js`, `js/app.js`) : elle marche aussi bien à la racine d'un site que dans le sous-dossier `/pilotprep/` de GitHub Pages.
+- **Branche `master`** : c'est le nom par défaut de Git sur cet ordinateur ; il faut choisir `master` dans les réglages Pages.

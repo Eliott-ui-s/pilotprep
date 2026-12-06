@@ -140,11 +140,11 @@ textarea.data { width: 100%; font: 13px/1.4 ui-monospace, Menlo, monospace; padd
 .stemfig { display: grid; justify-items: start; gap: 4px; margin: 6px 0 4px; }
 .stemfig .sub { margin: 0; }
 .topv { display: grid; gap: 6px; margin-top: 6px; }
-.seq { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
+.seq { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; margin: 6px 0 12px; }
 .seq figure { margin: 0; display: grid; justify-items: center; }
-.seq figure svg { width: clamp(56px, 18vw, 92px); height: auto; }
+.seq figure svg { width: clamp(48px, 15vw, 92px); height: auto; }
 .seq figcaption { font: 600 15px "Barlow Condensed", sans-serif; color: var(--mute); }
-.seq .qm { width: clamp(56px, 18vw, 92px); aspect-ratio: 1; place-items: center; border: 2px dashed var(--line); border-radius: 10px; font: 600 34px "Barlow Condensed", sans-serif; color: var(--mute); }
+.seq .qm { width: clamp(48px, 15vw, 92px); aspect-ratio: 1; place-items: center; border: 2px dashed var(--line); border-radius: 10px; font: 600 34px "Barlow Condensed", sans-serif; color: var(--mute); }
 .seq .arr { color: var(--mute); }
 
 /* Coordination */
