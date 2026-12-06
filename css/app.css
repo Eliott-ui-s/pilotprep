@@ -96,6 +96,13 @@ input[type=text] {
 .plan { padding-left: 1.2em; margin: 0 0 20px; }
 .plan li { margin: 6px 0; }
 
+/* Progrès et données */
+.prog { margin-bottom: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.prog h2 small { font: 500 17px Barlow, sans-serif; color: var(--mute); }
+.prog svg { max-width: 560px; display: block; font-family: Barlow, sans-serif; }
+.prog .sub { margin: 4px 0 10px; font-size: 14px; }
+textarea.data { width: 100%; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+
 /* Choix du niveau */
 .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .seg button { min-height: 44px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 600 17px "Barlow Condensed", sans-serif; cursor: pointer; }

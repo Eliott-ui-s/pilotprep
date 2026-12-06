@@ -2,12 +2,15 @@
 //   #/            accueil
 //   #/m/<id>      un module
 //   #/jour        séance du jour
+//   #/progres     graphiques de progression
+//   #/donnees     export / import des données
 // Changer de # ne recharge pas la page : on redessine juste le contenu de <main>.
 
 import MODS from './modules/index.js';
 import { runModule, resultsHTML } from './core/engine.js';
 import * as store from './core/store.js';
 import { chooseDaily } from './core/plan.js';
+import { lineChart } from './core/chart.js';
 
 const app = document.getElementById('app');
 const byId = Object.fromEntries(MODS.map(m => [m.id, m]));
@@ -32,7 +35,10 @@ function route() {
   window.scrollTo(0, 0);
   const [, a, b] = (location.hash.slice(1) || '/').split('/');
   if (a === 'm' && byId[b]) return showModule(byId[b]);
+  document.querySelectorAll('nav a').forEach(l => l.toggleAttribute('aria-current', l.getAttribute('href') === '#/' + (a || '')));
   if (a === 'jour') return showDaily();
+  if (a === 'progres') return showProgress();
+  if (a === 'donnees') return showData();
   showHome();
 }
 
@@ -119,6 +125,60 @@ function showDaily() {
       <div class="row"><a class="btn" href="#/">Accueil</a></div>`;
   }
   app.querySelector('.go').onclick = () => { app.querySelector('.setup').classList.add('hide'); run.classList.remove('hide'); step(); };
+}
+
+function lvlName(m, lvl) {
+  if (lvl == null || lvl === '') return '';
+  const base = m.levels?.find(l => l.id === String(lvl).replace(m.toggle?.id ?? '§', ''))?.name ?? '';
+  const tog = m.toggle && String(lvl).endsWith(m.toggle.id) ? ' + 3e tâche' : '';
+  return (base + tog).trim();
+}
+
+function showProgress() {
+  const hist = store.entries();
+  const blocks = MODS.map(m => {
+    const all = hist.filter(e => e.m === m.id);
+    if (!all.length) return `<section class="prog"><h2>${m.name}</h2><p class="sub">Pas encore de séance.</p></section>`;
+    // On trace le niveau utilisé en dernier (comparer des niveaux différents n'aurait pas de sens).
+    const lvl = all[all.length - 1].lvl, es = all.filter(e => e.lvl == lvl).slice(-30);
+    const rate = es.reduce((s, e) => s + (e.rate || 0), 0) / es.length;
+    const withAvg = es.filter(e => e.avg != null);
+    const avg = withAvg.length ? withAvg.reduce((s, e) => s + e.avg, 0) / withAvg.length : null;
+    const name = lvlName(m, lvl);
+    return `<section class="prog"><h2>${m.name}${name ? ` <small>· ${name}</small>` : ''}</h2>
+      ${lineChart(es.map(e => e.score), { label: 'Score des ' + es.length + ' dernières séances', fmt: v => String(v) })}
+      <p class="sub">Score par séance (${es.length} dernière${es.length > 1 ? 's' : ''}${m.better === 'low' ? ', plus bas = mieux' : ''}) · dernière ${fmtDate(es[es.length - 1].d)}</p>
+      <div class="res"><div><small>Taux de réussite</small><strong>${Math.round(rate * 100)} %</strong></div>
+      <div><small>Temps moyen / question</small><strong>${avg != null ? (avg / 1000).toFixed(1).replace('.', ',') + ' s' : '—'}</strong></div>
+      <div><small>Record</small><strong>${m.fmt(store.best(m.id, m.better, lvl))}</strong></div>
+      <div><small>Séances (tous niveaux)</small><strong>${all.length}</strong></div></div></section>`;
+  });
+  app.innerHTML = `${crumb}<h1>Progrès</h1><p class="sub">Pour chaque module : l'évolution du score au niveau utilisé en dernier, le taux de réussite et le temps moyen par question (sur les 30 dernières séances de ce niveau).</p>${blocks.join('')}`;
+}
+
+function showData() {
+  app.innerHTML = `${crumb}<h1>Mes données</h1>
+    <p class="sub">Tout est enregistré sur ce téléphone uniquement. Pour sauvegarder ou changer d'appareil : copie le texte ci-dessous et garde-le (notes, e-mail à toi-même). Pour restaurer : colle un texte exporté puis « Importer ».</p>
+    <h2>Exporter</h2>
+    <textarea class="data" readonly rows="6" aria-label="Données exportées">${store.exportJSON().replace(/</g, '&lt;')}</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn copy" type="button">Copier</button><span class="sub cmsg" style="margin:0"></span></div>
+    <h2>Importer</h2>
+    <textarea class="data imp" rows="6" placeholder="Colle ici un export PilotPrep" aria-label="Données à importer"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn alt doimp" type="button">Importer (remplace les données actuelles)</button></div>
+    <p class="fb imsg"></p>`;
+  const out = app.querySelector('.data');
+  app.querySelector('.copy').onclick = async () => {
+    const msg = app.querySelector('.cmsg');
+    try { await navigator.clipboard.writeText(out.value); msg.textContent = 'Copié.'; }
+    catch { out.select(); out.setSelectionRange(0, out.value.length); msg.textContent = 'Texte sélectionné : utilise « Copier » du téléphone.'; }
+  };
+  app.querySelector('.doimp').onclick = () => {
+    const msg = app.querySelector('.imsg'), txt = app.querySelector('.imp').value.trim();
+    if (!txt) { msg.className = 'fb imsg ko'; msg.textContent = 'Colle d\'abord un texte exporté.'; return; }
+    if (store.entries().length && !confirm('Remplacer tes données actuelles par celles collées ?')) return;
+    try { const n = store.importJSON(txt); msg.className = 'fb imsg ok'; msg.textContent = n + ' séance(s) importée(s).'; out.value = store.exportJSON(); }
+    catch (e) { msg.className = 'fb imsg ko'; msg.textContent = 'Import impossible : ' + (e instanceof SyntaxError ? 'ce n\'est pas du JSON valide.' : e.message); }
+  };
 }
 
 window.addEventListener('hashchange', route);

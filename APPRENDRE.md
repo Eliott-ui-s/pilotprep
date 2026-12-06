@@ -155,3 +155,15 @@ Dans le plan (a, b), toutes les faces de cubes sont des losanges formés de **de
 **Temps de réaction.** On mesure l'écart entre l'instant où la zone devient verte et l'appui, avec `performance.now()` (précis à la fraction de milliseconde). Le délai avant le vert est tiré au hasard entre 1,5 et 4 s : impossible de le prévoir en comptant. Un appui avant le vert, ou moins de 100 ms après, est une **anticipation** : la lumière met déjà environ 100 ms à être perçue et transformée en mouvement, donc un appui plus rapide est forcément une devinette.
 
 **Moyenne ou médiane ?** La moyenne est sensible aux valeurs extrêmes : un seul essai distrait à 900 ms fait monter la moyenne de 8 essais de presque 90 ms. La **médiane** (la valeur du milieu une fois les essais triés) ne bouge presque pas. C'est pour ça que l'écran de résultats affiche les deux.
+
+---
+
+## 15. Le graphique de progrès (`js/core/chart.js`)
+
+Pour dessiner, il faut passer des **valeurs** (un score entre 3 et 47) aux **pixels** (une hauteur entre 10 et 128). On utilise une **fonction affine** f(x) = c + (x − a)·(d − c)/(b − a), qui envoie a sur c et b sur d (c'est l'équation de la droite qui passe par (a, c) et (b, d)). En SVG, l'axe vertical est orienté vers le bas : on envoie donc le score minimum sur le pixel du *bas* et le maximum sur celui du *haut*.
+
+Les **graduations** sont « rondes » : on divise l'intervalle en 4 environ, puis on arrondit ce pas à 1, 2 ou 5 fois une puissance de 10 (comme sur une règle). Exemple : de 180 à 420, (420 − 180)/4 = 60 → pas de 100 → graduations 200, 300, 400.
+
+## 16. Export / import en JSON
+
+**JSON** (JavaScript Object Notation) est une façon d'écrire des données sous forme de texte : `{"m":"calc","score":12}`. L'export copie tout l'historique sous cette forme ; l'import vérifie que le texte est bien un export (il contient une liste `hist`) et ignore les lignes abîmées, avant de remplacer les données. On passe par un copier-coller plutôt qu'un téléchargement de fichier, parce que Safari sur iPhone bloque souvent les téléchargements depuis une app installée sur l'écran d'accueil.
