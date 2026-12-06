@@ -3,5 +3,5 @@
 // La clé « publishable » est faite pour être publique (elle est dans le code de toutes les
 // apps Supabase) : ce qui protège les stats, ce sont les règles de la base, où chaque
 // compte ne peut lire et écrire que sa propre ligne.
-export const SUPABASE_URL = '';
-export const SUPABASE_KEY = '';
+export const SUPABASE_URL = 'https://iclovxaydmbmpmrteaim.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_4WDrY6bH1YjRkKAmp3LQeg_fzKbyBow';

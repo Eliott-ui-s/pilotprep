@@ -72,6 +72,7 @@ export function frError(status, body) {
     over_email_send_rate_limit: 'Trop d\'e-mails envoyés : réessaie dans une heure.',
     over_request_rate_limit: 'Trop d\'essais : attends quelques minutes.',
     email_address_invalid: 'Cette adresse e-mail n\'est pas acceptée.',
+    email_address_not_authorized: 'Impossible d\'envoyer l\'e-mail de confirmation à cette adresse : utilise l\'adresse de ton compte GitHub (celle du projet Supabase).',
     validation_failed: 'Vérifie l\'adresse e-mail et le mot de passe.',
     same_password: 'Choisis un mot de passe différent de l\'ancien.',
   };
