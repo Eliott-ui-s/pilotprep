@@ -167,3 +167,66 @@ Les **graduations** sont « rondes » : on divise l'intervalle en 4 environ, pui
 ## 16. Export / import en JSON
 
 **JSON** (JavaScript Object Notation) est une façon d'écrire des données sous forme de texte : `{"m":"calc","score":12}`. L'export copie tout l'historique sous cette forme ; l'import vérifie que le texte est bien un export (il contient une liste `hist`) et ignore les lignes abîmées, avant de remplacer les données. On passe par un copier-coller plutôt qu'un téléchargement de fichier, parce que Safari sur iPhone bloque souvent les téléchargements depuis une app installée sur l'écran d'accueil.
+
+---
+
+## 17. Orientation : tourner un objet dans l'espace avec trois angles (`js/gen/orientation.js`)
+
+**Trois angles pour décrire une position.** Un pilote décrit la position de son appareil avec trois angles (appelés **angles d'Euler**) :
+- le **cap** : la direction vers laquelle pointe le nez, mesurée depuis le nord dans le sens des aiguilles d'une montre (90° = est) ;
+- l'**assiette** : le nez au-dessus (+) ou au-dessous (−) de l'horizon ;
+- l'**inclinaison** : l'appareil penché à droite (+) ou à gauche (−).
+
+**Une rotation d'angle quelconque.** Au § 11, les rotations étaient d'un quart de tour : leurs matrices ne contenaient que 0, 1 et −1. Pour un angle a, la rotation autour de l'axe x s'écrit
+
+```
+Rx(a) = | 1    0       0    |
+        | 0  cos a  −sin a  |
+        | 0  sin a   cos a  |
+```
+
+On le vérifie sur le nez de l'appareil, le vecteur (0, 1, 0) : Rx(a) l'envoie sur (0, cos a, sin a). Il monte quand a > 0 : c'est bien l'assiette. Les matrices Ry (autour de l'axe avant) et Rz (autour de la verticale) suivent le même modèle.
+
+**L'ordre compte.** La position complète est le produit `Rz(−cap) · Rx(assiette) · Ry(inclinaison)`. Le produit agit **de droite à gauche** : on penche d'abord l'appareil, puis on lève le nez, puis on le tourne vers son cap. Les rotations ne commutent pas (A·B ≠ B·A en général) : essaie avec un livre, « quart de tour vers l'avant puis quart de tour à droite » ne donne pas la même chose que l'inverse. Le signe moins devant le cap vient du sens : les angles des maths tournent dans le sens inverse des aiguilles d'une montre, alors que le cap tourne dans le même sens qu'elles.
+
+**Dessiner ce que voit l'observateur.** L'observateur est au sud, regarde vers le nord et se place un peu au-dessus (22°). Pour chaque point (x, y, z) :
+- l'abscisse à l'écran est x ;
+- l'ordonnée à l'écran mélange la hauteur et la distance : y·sin 22° + z·cos 22° ;
+- la **profondeur** (la distance à l'œil) vaut y·cos 22° − z·sin 22°.
+
+C'est une **projection orthogonale** : on « écrase » l'espace sur un plan, perpendiculairement à la direction du regard. On dessine ensuite les faces de la plus lointaine à la plus proche (algorithme du peintre, § 12).
+
+**Les instruments.** L'horizon artificiel montre le monde vu depuis l'appareil : quand l'appareil penche à droite, la ligne d'horizon penche à **gauche**, d'où le `rotate(−inclinaison)`. Le compas tourne lui aussi à l'envers du cap, pour que le cap suivi reste toujours en haut, sous le repère.
+
+## 18. Luc Léger : vitesse, distance, temps (`js/core/leger.js`)
+
+**Formule de base** : v = d / t, donc t = d / v. Attention aux unités : la vitesse est en km/h, la distance en mètres. 1 km/h = 1000 m / 3600 s = 1/3,6 m/s. Une navette de 20 m à v km/h dure donc
+
+t = 20 / (v / 3,6) = 72 / v secondes.
+
+À 8,5 km/h, une navette dure 72 / 8,5 ≈ 8,47 s. Un palier dure environ une minute, donc il compte 60 / 8,47 ≈ 7 navettes (on arrondit). À chaque palier, la vitesse augmente de 0,5 km/h : au palier p, v = v0 + 0,5·(p − 1). C'est une **suite arithmétique** de raison 0,5.
+
+**Programmer des bips précis.** Un minuteur JavaScript (`setTimeout`) peut prendre du retard quand le téléphone est occupé. L'API Web Audio, elle, permet de dire à l'avance « joue un son à t = 125,3 s » : l'horloge audio est gérée par le système et ne dérive pas. Toute la liste des bips est donc calculée d'avance (fonction pure, testée), puis confiée à l'horloge audio.
+
+**Le score** = paliers terminés + fraction du palier en cours. Par exemple, arrêter à la 4ᵉ navette sur 8 du palier 9 donne 8 + 4/8 = 8,5.
+
+## 19. Pourquoi des séries, des points et des badges ?
+
+Pour progresser à des tests chronométrés, il vaut mieux **un peu chaque jour** que beaucoup la veille : c'est l'**effet d'espacement**, l'un des résultats les mieux établis de la psychologie de l'apprentissage. L'app cherche donc surtout à te faire revenir :
+- la **série** compte les jours d'affilée avec au moins une séance. Elle ne se casse pas le matin : si tu ne t'es pas encore entraîné aujourd'hui, elle compte depuis hier ;
+- les **points** (10 par séance + jusqu'à 10 selon ta réussite) récompensent surtout la régularité. Une séance ratée rapporte quand même 10 points ;
+- le **calendrier** des 4 dernières semaines montre d'un coup d'œil les jours manqués ;
+- la **préparation** de chaque étape est la moyenne de ton taux de réussite récent sur les épreuves que tu as essayées.
+
+**Clé du jour en heure locale.** Une date est enregistrée en heure de Greenwich (`toISOString`). Pour savoir « quel jour » c'était chez toi, on relit la date avec `getFullYear`, `getMonth` et `getDate`, qui donnent l'heure locale. Sinon, une séance faite à 0 h 30 en hiver compterait pour la veille.
+
+## 20. Problèmes de maths : proportionnalité et conversions (`js/gen/problemes.js`)
+
+Presque tous les problèmes de vol se ramènent à la **proportionnalité** (« règle de trois ») :
+- **Distance** : à 180 km/h, en 20 min → 180 × 20/60 = 60 km. Astuce : 180 km/h = 3 km par minute.
+- **Carburant** : à 240 L/h, 1 h 30 de vol → 240 × 1,5 = 360 L.
+- **Heures** : on convertit tout en minutes. Départ 9 h 45, vol de 1 h 50 → 585 + 110 = 695 min = 11 h 35.
+- **Vent** : vent de face, vitesse sol = vitesse air − vent ; vent arrière, on l'ajoute.
+- **Conversions** : 1 mille nautique (NM) = 1,852 km ; 1 pied (ft) ≈ 0,3048 m, donc 1000 ft ≈ 300 m.
+
+Chaque générateur fabrique d'abord des nombres qui « tombent juste », puis une fonction `check()` refait le calcul autrement. Les tests vérifient les deux sur des milliers de tirages.

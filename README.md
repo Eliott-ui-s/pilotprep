@@ -1,6 +1,15 @@
 # PilotPrep
 
-Web app d'entraînement quotidien aux épreuves psychotechniques de sélection pilote (non officielle) : rotation mentale 3D, suite de cubes, comptage de cubes, calcul mental, suites logiques, codage, attention, coordination double/triple tâche, temps de réaction. Installable sur iPhone, fonctionne hors ligne, sans compte ni serveur.
+Web app d'entraînement quotidien à la sélection **OSC pilote d'hélicoptère de l'ALAT** (non officielle). Installable sur iPhone, fonctionne hors ligne, sans compte ni serveur.
+
+- **16 épreuves**, rangées par étape de la sélection :
+  - présélection (CSO) : rotation mentale 3D, suite de cubes, comptage de cubes, calcul mental, suites logiques, codage, attention, vocabulaire, anglais ;
+  - sélection à Tours : maths (calculs et problèmes), orientation (horizon artificiel et compas), mémorisation, différences, culture aéronautique ;
+  - simulateur : coordination double ou triple tâche, temps de réaction.
+- **Séance du jour** (tes points faibles) et **simulations complètes** CSO et Tours.
+- **Parcours** : les étapes de la sélection, des conseils, une liste à cocher, un compte à rebours et un entraînement à l'entretien.
+- **Sport** : bips du Luc Léger, chrono de maintien, carnet de tractions.
+- **Motivation** : série de jours, points et grades, badges, calendrier, progrès par épreuve.
 
 ## Lancer en local
 

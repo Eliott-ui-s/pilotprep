@@ -13,7 +13,13 @@ export const LEVELS = {
 };
 
 export default {
-  id: 'coord', name: 'Coordination',
+  id: 'coord', name: 'Coordination', phase: 'simu',
+  tips: [
+    "Pose le pouce sur la cible avant le « Go » et garde le poignet souple : les gestes brusques font sortir du cercle.",
+    "Regarde la cible, et surveille le voyant « du coin de l'œil » : ne détourne pas le regard.",
+    "Le simulateur de sélection est décrit comme le pilotage d'une machine fictive en même temps que d'autres tâches : cet exercice travaille la même capacité, la dissociation de l'attention.",
+    "Une fausse alerte coûte des points : n'appuie que si tu as vraiment vu le voyant."
+  ],
   desc: 'Suivre une cible tout en surveillant un voyant (et des calculs).',
   intro: 'Garde ton doigt ou ta souris dans le cercle bleu. En même temps, dès que le voyant devient orange, appuie sur Espace ou sur le bouton Voyant. Option « 3e tâche » : un calcul s\'affiche de temps en temps, réponds Vrai ou Faux (touches V et F). Sur iPhone : un pouce sur la cible, l\'autre sur les boutons.',
   better: 'high', fmt: s => s == null ? '—' : s + ' %',

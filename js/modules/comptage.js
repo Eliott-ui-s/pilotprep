@@ -15,7 +15,12 @@ function topView(s) {
 }
 
 export default {
-  id: 'comptage', name: 'Comptage de cubes',
+  id: 'comptage', name: 'Comptage de cubes', phase: 'cso',
+  tips: [
+    "Compte colonne par colonne, de l'arrière vers l'avant, en partant du sol.",
+    "Un cube visible en hauteur repose forcément sur d'autres cubes : ajoute ceux du dessous.",
+    "Écris (dans ta tête) la hauteur de chaque colonne, puis additionne : c'est exactement la vue de dessus."
+  ],
   desc: 'Compter les cubes d\'un empilement, y compris ceux qu\'on ne voit pas.',
   intro: 'Combien de cubes ? Règles : les cubes reposent sur le sol ou sur d\'autres cubes, et une colonne n\'est jamais plus haute que celle placée juste derrière elle. Les cubes cachés se déduisent donc toujours. 10 empilements en 4 minutes.',
   better: 'high', fmt: s => s == null ? '—' : s + ' justes',

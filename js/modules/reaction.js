@@ -6,7 +6,12 @@ import { R } from '../core/random.js';
 export const MIN_RT = 100; // ms : en dessous, on considère que la personne a deviné
 
 export default {
-  id: 'reaction', name: 'Temps de réaction',
+  id: 'reaction', name: 'Temps de réaction', phase: 'simu',
+  tips: [
+    "Reste détendu, le doigt juste au-dessus de l'écran : un muscle crispé réagit plus lentement.",
+    "N'essaie pas de deviner le moment : le délai est tiré au hasard, l'anticipation est sanctionnée.",
+    "Le sommeil et la caféine changent beaucoup les temps de réaction : compare tes scores à la même heure."
+  ],
   desc: 'Appuyer dès que l\'écran change de couleur.',
   intro: 'Touche la zone (ou appuie sur Espace) dès qu\'elle devient verte. N\'anticipe pas : un appui trop tôt est compté et l\'essai recommence. 8 essais.',
   better: 'low', fmt: s => s == null ? '—' : s + ' ms',

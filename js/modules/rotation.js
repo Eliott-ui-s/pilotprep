@@ -5,7 +5,14 @@ import { isoSVG } from '../gen/space.js';
 const KIND = { miroir: 'le miroir de la forme (on ne peut pas l\'obtenir en la tournant)', autre: 'une forme différente' };
 
 export default {
-  id: 'rotation', name: 'Rotation mentale',
+  id: 'rotation', name: 'Rotation mentale', phase: 'cso',
+  tips: [
+    "Repère une partie remarquable de la forme (un coude, une branche isolée) et cherche-la dans chaque proposition.",
+    "Élimine d'abord les formes qui n'ont pas le même nombre de cubes ou pas la même « silhouette ».",
+    "Pour démasquer un miroir : suis le chemin des cubes (tout droit, à gauche, en haut…). Dans le miroir, un « à gauche » devient « à droite ».",
+    "Ne tourne pas la forme d'un coup dans ta tête : fais-la tourner un quart de tour à la fois.",
+    "Le format décrit est 25 questions en 7 minutes : environ 17 secondes par question. Ne reste pas bloqué."
+  ],
   desc: 'Retrouver la même forme 3D, tournée, parmi des miroirs.',
   intro: 'Une forme de 4 à 6 cubes, puis 4 propositions : une seule est la même forme vue sous un autre angle. Attention aux miroirs ! 25 questions en 7 minutes. Touches 1 à 4 au clavier.',
   better: 'high', fmt: s => s == null ? '—' : s + ' justes',

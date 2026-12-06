@@ -2,15 +2,21 @@
 //   #/            accueil
 //   #/m/<id>      un module
 //   #/jour        séance du jour
-//   #/progres     graphiques de progression
+//   #/sim/<id>    simulation complète (cso ou secma)
+//   #/parcours    étapes de la sélection, conseils, entretien
+//   #/sport       Luc Léger, maintien, tractions
+//   #/progres     graphiques, badges
 //   #/donnees     export / import des données
 // Changer de # ne recharge pas la page : on redessine juste le contenu de <main>.
 
-import MODS from './modules/index.js';
+import MODS, { PHASES, SIMS } from './modules/index.js';
 import { runModule, resultsHTML } from './core/engine.js';
 import * as store from './core/store.js';
 import { chooseDaily } from './core/plan.js';
 import { lineChart } from './core/chart.js';
+import { streak, bestStreak, lastDays, totalXP, xpOf, grade, badges, readiness, dayKey } from './core/motivation.js';
+import { showParcours } from './pages/parcours.js';
+import { showSport } from './pages/sport.js';
 
 const app = document.getElementById('app');
 const byId = Object.fromEntries(MODS.map(m => [m.id, m]));
@@ -28,37 +34,86 @@ const levelOf = m => {
   return m.toggle && store.pref('tog.' + m.id) ? (l ?? '') + m.toggle.id : l;
 };
 const crumb = '<p class="crumb"><a href="#/">← Accueil</a></p>';
+const badgeCtx = () => ({ ids: MODS.map(m => m.id), better: Object.fromEntries(MODS.map(m => [m.id, m.better])), sims: store.pref('sims') || [] });
+const pct = x => Math.round(x * 100) + ' %';
+const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+
+/** Pendant un exercice : intro et barre de navigation masquées (l'exercice tient dans l'écran). */
+function setRunning(on) { app.classList.toggle('running', on); document.body.classList.toggle('running', on); if (on) window.scrollTo(0, 0); }
 
 function route() {
   if (cleanup) { cleanup(); cleanup = null; }
-  app.classList.remove('running');
+  setRunning(false);
   window.scrollTo(0, 0);
   const [, a, b] = (location.hash.slice(1) || '/').split('/');
+  const tab = ['parcours', 'sport', 'progres', 'donnees'].includes(a) ? (a === 'donnees' ? 'progres' : a) : '';
+  document.querySelectorAll('.tabbar a').forEach(l => l.dataset.r === tab ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
   if (a === 'm' && byId[b]) return showModule(byId[b]);
-  document.querySelectorAll('nav a').forEach(l => l.toggleAttribute('aria-current', l.getAttribute('href') === '#/' + (a || '')));
-  if (a === 'jour') return showDaily();
+  if (a === 'jour') return showSeries('jour');
+  if (a === 'sim' && SIMS[b]) return showSeries(b);
+  if (a === 'parcours') { cleanup = showParcours(app, MODS); return; }
+  if (a === 'sport') { cleanup = showSport(app); return; }
   if (a === 'progres') return showProgress();
   if (a === 'donnees') return showData();
   showHome();
 }
 
-function showHome() {
-  const hist = store.entries();
-  app.innerHTML = `
-  <h1>PilotPrep</h1>
-  <p class="sub">Entraînement quotidien aux épreuves psychotechniques : calcul, logique, vision dans l'espace, attention et coordination. Une séance par jour vaut mieux que dix d'un coup.</p>
-  <a class="daily" href="#/jour"><small>Séance du jour</small><strong>3 modules · environ 10 min</strong><span>Choisis là où tu es le moins à l'aise</span></a>
-  <h2>Modules</h2>
-  <ul class="mods">${MODS.map(m => {
-    const es = hist.filter(e => e.m === m.id), last = es[es.length - 1];
-    const stat = last ? `Record ${m.fmt(store.best(m.id, m.better, last.lvl))} · ${fmtDate(last.d)}` : 'Jamais fait';
-    return `<li><a class="mod" href="#/m/${m.id}"><strong>${m.name}</strong><span>${m.desc}</span><small>${stat}</small></a></li>`;
-  }).join('')}</ul>`;
+/* ---------- Ce qui s'affiche après chaque séance : points, série, badges gagnés ---------- */
+function rewardHTML(e, before) {
+  const hist = store.entries(), after = badges(hist, badgeCtx());
+  const fresh = after.filter(b => b.got && !before.find(x => x.id === b.id)?.got);
+  const g = grade(totalXP(hist)), s = streak(hist);
+  return `<div class="reward">
+    <span class="xp">+${xpOf(e)} pts</span>
+    <span>Série : <b>${s} jour${s > 1 ? 's' : ''}</b></span>
+    <span>${g.name}${g.next ? ` · encore ${g.toNext} pts pour « ${g.next} »` : ''}</span>
+  </div>
+  ${fresh.map(b => `<div class="newbadge"><span class="medal" aria-hidden="true"></span><div><b>Nouveau badge : ${b.name}</b><br><small>${b.desc}</small></div></div>`).join('')}`;
 }
 
+/* ---------- Accueil ---------- */
+function showHome() {
+  const hist = store.entries(), s = streak(hist), g = grade(totalXP(hist));
+  const todayDone = hist.some(e => dayKey(e.d) === dayKey(new Date()));
+  const dailyDone = store.pref('dailyDone') === dayKey(new Date());
+  const days = lastDays(hist, 28);
+  const target = store.pref('cible'), jm = target ? Math.ceil((new Date(target + 'T08:00') - new Date()) / 864e5) : null;
+  app.innerHTML = `
+  <section class="hero">
+    <div class="hstat"><small>Série</small><strong>${s}</strong><span>jour${s > 1 ? 's' : ''} d'affilée</span></div>
+    <div class="hstat wide"><small>Grade</small><strong class="gname">${g.name}</strong>
+      <span class="xpbar" role="img" aria-label="Progression vers le grade suivant"><i style="width:${Math.round(g.frac * 100)}%"></i></span>
+      <span>${g.next ? `${g.toNext} pts avant « ${g.next} »` : 'Grade maximum'}</span></div>
+    ${jm > 0 ? `<div class="hstat"><small>Objectif</small><strong>J − ${jm}</strong><span>avant tes tests</span></div>` : ''}
+  </section>
+  <p class="sub" style="margin:10px 0 16px">${!hist.length ? 'Bienvenue ! Commence par la séance du jour, ou lis le <a href="#/parcours">parcours de sélection</a>.' :
+    todayDone ? (dailyDone ? 'Séance du jour faite. Bravo : la régularité fait la différence.' : 'Tu t\'es entraîné aujourd\'hui. La séance du jour cible tes points faibles.') :
+    s ? `Entraîne-toi aujourd'hui pour passer à ${s + 1} jours d'affilée.` : 'Une séance aujourd\'hui pour lancer une nouvelle série.'}</p>
+
+  <a class="daily${dailyDone ? ' done' : ''}" href="#/jour"><small>${dailyDone ? 'Faite aujourd\'hui ✓' : 'Séance du jour'}</small><strong>3 épreuves · environ 10 min</strong><span>Choisies là où tu es le moins à l'aise</span></a>
+
+  <div class="cal" role="img" aria-label="Entraînements des 4 dernières semaines">${days.map(d => `<i class="${d.n ? (d.n > 2 ? 'l3' : 'l' + d.n) : ''}${d.k === dayKey(new Date()) ? ' today' : ''}" title="${d.k} : ${d.n} séance(s)"></i>`).join('')}</div>
+  <p class="callg">4 dernières semaines · record de série : ${plural(bestStreak(hist), 'jour')}</p>
+
+  ${PHASES.map(ph => {
+    const mods = MODS.filter(m => m.phase === ph.id), r = readiness(mods, hist);
+    return `<section class="phase">
+      <div class="phead"><div><h2>${ph.name}</h2><p class="sub">${ph.desc}</p></div>
+        <div class="ready" title="Réussite moyenne récente sur les épreuves essayées"><strong>${r.tried ? pct(r.rate) : '—'}</strong><small>${r.tried}/${r.total} essayées</small></div></div>
+      <ul class="mods">${mods.map(m => {
+        const es = hist.filter(e => e.m === m.id), last = es[es.length - 1];
+        const stat = last ? `Record ${m.fmt(store.best(m.id, m.better, last.lvl))} · ${fmtDate(last.d)}` : 'Jamais fait';
+        return `<li><a class="mod" href="#/m/${m.id}"><strong>${m.name}</strong><span>${m.desc}</span><small>${stat}</small></a></li>`;
+      }).join('')}</ul>
+      ${SIMS[ph.id] ? `<a class="simlink" href="#/sim/${ph.id}">${SIMS[ph.id].name} : toutes les épreuves au format réel →</a>` : ''}
+    </section>`;
+  }).join('')}`;
+}
+
+/* ---------- Page d'un module ---------- */
 function levelPicker(m, onPick) {
   if (!m.levels) return '';
-  const cur = levelOf(m);
+  const cur = store.pref('lvl.' + m.id) ?? m.levels[m.defLevel || 0].id;
   setTimeout(() => app.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => {
     store.pref('lvl.' + m.id, b.dataset.lvl);
     app.querySelectorAll('[data-lvl]').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -73,20 +128,21 @@ function showModule(m) {
   app.innerHTML = `${crumb}<h1>${m.name}</h1><p class="sub">${m.intro || m.desc}</p>
     <div class="setup">${levelPicker(m, () => { app.querySelector('.rec').textContent = rec(); })}
     ${m.toggle ? `<label class="tog"><input type="checkbox" class="togc" ${store.pref('tog.' + m.id) ? 'checked' : ''}> ${m.toggle.label}</label>` : ''}
-    <div class="row"><button class="btn go" type="button">Démarrer</button><span class="sub rec" style="margin:0">${rec()}</span></div></div>
+    <div class="row"><button class="btn go" type="button">Démarrer</button><span class="sub rec" style="margin:0">${rec()}</span></div>
+    ${m.tips?.length ? `<details class="tipsbox" ${store.entries(m.id).length < 3 ? 'open' : ''}><summary>Conseils et méthode</summary><ul>${m.tips.map(t => `<li>${t}</li>`).join('')}</ul></details>` : ''}</div>
     <section class="card run hide"></section>`;
   const run = app.querySelector('.run');
   const tg = app.querySelector('.togc');
   if (tg) tg.onchange = () => { store.pref('tog.' + m.id, tg.checked); app.querySelector('.rec').textContent = rec(); };
   app.querySelector('.go').onclick = () => {
+    const before = badges(store.entries(), badgeCtx());
     app.querySelector('.setup').classList.add('hide');
     run.classList.remove('hide');
-    app.classList.add('running'); // masque l'introduction : l'exercice tient dans l'écran du téléphone
-    window.scrollTo(0, 0);
+    setRunning(true);
     cleanup = runModule(run, m, { level: levelOf(m) }, (e, res) => {
-      cleanup = null; app.classList.remove('running');
+      cleanup = null; setRunning(false);
       if (!e) return showModule(m);
-      run.innerHTML = resultsHTML(m, e, res) +
+      run.innerHTML = resultsHTML(m, e, res) + rewardHTML(e, before) +
         `<div class="row" style="margin-top:16px"><button class="btn again" type="button">Recommencer</button><a class="btn alt" href="#/">Accueil</a></div>`;
       run.querySelector('.again').onclick = () => showModule(m);
       run.scrollIntoView({ block: 'start' });
@@ -94,39 +150,52 @@ function showModule(m) {
   };
 }
 
-function showDaily() {
-  const plan = chooseDaily(MODS.filter(m => m.daily !== false), store.entries());
-  app.innerHTML = `${crumb}<h1>Séance du jour</h1>
-    <p class="sub">Trois modules en version courte, choisis là où ton taux de réussite récent est le plus bas.</p>
-    <div class="setup"><ol class="plan">${plan.map(p => `<li><strong>${p.m.name}</strong> — ${p.r == null ? 'pas encore essayé' : 'réussite récente ' + Math.round(p.r * 100) + ' %'}</li>`).join('')}</ol>
+/* ---------- Séance du jour et simulations : plusieurs modules à la suite ---------- */
+function showSeries(kind) {
+  const isDaily = kind === 'jour';
+  const plan = isDaily
+    ? chooseDaily(MODS, store.entries())
+    : SIMS[kind].ids.map(id => ({ m: byId[id], r: null }));
+  const title = isDaily ? 'Séance du jour' : SIMS[kind].name;
+  const total = isDaily ? '' : ` · environ ${Math.round(plan.reduce((s, p) => s + (p.m.cfg.sec || 120), 0) / 60)} min`;
+  app.innerHTML = `${crumb}<h1>${title}</h1>
+    <p class="sub">${isDaily ? 'Trois épreuves en version courte, choisies là où ton taux de réussite récent est le plus bas.'
+      : `Toutes les épreuves à la suite, dans leur format complet${total}. Mets-toi au calme, sans téléphone qui sonne, comme le jour J.`}</p>
+    <div class="setup"><ol class="plan">${plan.map(p => `<li><strong>${p.m.name}</strong>${isDaily ? ' — ' + (p.r == null ? 'pas encore essayé' : 'réussite récente ' + pct(p.r)) : ''}</li>`).join('')}</ol>
     <button class="btn go" type="button">Commencer</button></div>
     <section class="card run hide"></section>`;
   const run = app.querySelector('.run');
   let idx = 0; const done = [];
+  const before = badges(store.entries(), badgeCtx());
   function step() {
     const m = plan[idx].m;
-    run.innerHTML = `<p class="kicker">${idx + 1} / ${plan.length} · ${m.name}</p><p class="sub">${m.intro || m.desc}</p><div class="inner"></div>`;
+    run.innerHTML = `<p class="kicker">${idx + 1} / ${plan.length} · ${m.name}</p><p class="sub sintro">${m.intro || m.desc}</p><div class="inner"></div>`;
     const inner = run.querySelector('.inner');
-    run.scrollIntoView({ block: 'start' });
-    cleanup = runModule(inner, m, { level: levelOf(m), short: true }, (e, res) => {
-      cleanup = null;
+    setRunning(true);
+    cleanup = runModule(inner, m, { level: levelOf(m), short: isDaily }, (e, res) => {
+      cleanup = null; setRunning(false);
       if (e) done.push([m, e]);
       idx++;
-      inner.innerHTML = (e ? resultsHTML(m, e, res) : '<p>Module passé.</p>') +
-        `<div class="row" style="margin-top:16px"><button class="btn nx" type="button">${idx < plan.length ? 'Module suivant' : 'Terminer'}</button></div>`;
+      inner.innerHTML = (e ? resultsHTML(m, e, res) : '<p>Épreuve passée.</p>') +
+        `<div class="row" style="margin-top:16px"><button class="btn nx" type="button">${idx < plan.length ? 'Épreuve suivante' : 'Terminer'}</button></div>`;
       inner.querySelector('.nx').onclick = () => idx < plan.length ? step() : summary();
     });
-    run.scrollIntoView({ block: 'start' });
   }
   function summary() {
-    run.innerHTML = `<h2 class="resh">Séance terminée</h2>
-      <div class="res">${done.map(([m, e]) => `<div><small>${m.name}</small><strong>${Math.round(e.rate * 100)} %</strong></div>`).join('')}</div>
-      <p class="sub" style="margin-top:12px">Pourcentages = taux de réussite. Demain, la séance visera tes nouveaux points faibles.</p>
-      <div class="row"><a class="btn" href="#/">Accueil</a></div>`;
+    if (isDaily) store.pref('dailyDone', dayKey(new Date()));
+    else if (done.length === plan.length) store.pref('sims', [...new Set([...(store.pref('sims') || []), kind])]);
+    const avg = done.length ? done.reduce((s, [, e]) => s + e.rate, 0) / done.length : 0;
+    const weakest = done.slice().sort((a, b) => a[1].rate - b[1].rate)[0];
+    run.innerHTML = `<h2 class="resh">${isDaily ? 'Séance terminée' : 'Simulation terminée'}</h2>
+      <div class="res">${done.map(([m, e]) => `<div><small>${m.name}</small><strong>${pct(e.rate)}</strong></div>`).join('')}</div>
+      <p class="sub" style="margin:12px 0 0">Réussite moyenne : <b>${pct(avg)}</b>.${weakest ? ` À retravailler en priorité : <a href="#/m/${weakest[0].id}">${weakest[0].name}</a>.` : ''}</p>
+      ${done.length ? rewardHTML(done[done.length - 1][1], before) : ''}
+      <div class="row" style="margin-top:16px"><a class="btn" href="#/">Accueil</a><a class="btn alt" href="#/progres">Mes progrès</a></div>`;
   }
   app.querySelector('.go').onclick = () => { app.querySelector('.setup').classList.add('hide'); run.classList.remove('hide'); step(); };
 }
 
+/* ---------- Progrès et badges ---------- */
 function lvlName(m, lvl) {
   if (lvl == null || lvl === '') return '';
   const base = m.levels?.find(l => l.id === String(lvl).replace(m.toggle?.id ?? '§', ''))?.name ?? '';
@@ -135,10 +204,10 @@ function lvlName(m, lvl) {
 }
 
 function showProgress() {
-  const hist = store.entries();
+  const hist = store.entries(), g = grade(totalXP(hist)), bs = badges(hist, badgeCtx());
   const blocks = MODS.map(m => {
     const all = hist.filter(e => e.m === m.id);
-    if (!all.length) return `<section class="prog"><h2>${m.name}</h2><p class="sub">Pas encore de séance.</p></section>`;
+    if (!all.length) return '';
     // On trace le niveau utilisé en dernier (comparer des niveaux différents n'aurait pas de sens).
     const lvl = all[all.length - 1].lvl, es = all.filter(e => e.lvl == lvl).slice(-30);
     const rate = es.reduce((s, e) => s + (e.rate || 0), 0) / es.length;
@@ -146,14 +215,24 @@ function showProgress() {
     const avg = withAvg.length ? withAvg.reduce((s, e) => s + e.avg, 0) / withAvg.length : null;
     const name = lvlName(m, lvl);
     return `<section class="prog"><h2>${m.name}${name ? ` <small>· ${name}</small>` : ''}</h2>
-      ${lineChart(es.map(e => e.score), { label: 'Score des ' + es.length + ' dernières séances', fmt: v => String(v) })}
+      ${lineChart(es.map(e => e.score), { label: 'Score des ' + es.length + ' dernières séances' })}
       <p class="sub">Score par séance (${es.length} dernière${es.length > 1 ? 's' : ''}${m.better === 'low' ? ', plus bas = mieux' : ''}) · dernière ${fmtDate(es[es.length - 1].d)}</p>
-      <div class="res"><div><small>Taux de réussite</small><strong>${Math.round(rate * 100)} %</strong></div>
+      <div class="res"><div><small>Taux de réussite</small><strong>${pct(rate)}</strong></div>
       <div><small>Temps moyen / question</small><strong>${avg != null ? (avg / 1000).toFixed(1).replace('.', ',') + ' s' : '—'}</strong></div>
       <div><small>Record</small><strong>${m.fmt(store.best(m.id, m.better, lvl))}</strong></div>
       <div><small>Séances (tous niveaux)</small><strong>${all.length}</strong></div></div></section>`;
-  });
-  app.innerHTML = `${crumb}<h1>Progrès</h1><p class="sub">Pour chaque module : l'évolution du score au niveau utilisé en dernier, le taux de réussite et le temps moyen par question (sur les 30 dernières séances de ce niveau).</p>${blocks.join('')}`;
+  }).filter(Boolean);
+  const never = MODS.filter(m => !hist.some(e => e.m === m.id));
+  app.innerHTML = `${crumb}<h1>Progrès</h1>
+    <section class="hero"><div class="hstat wide"><small>Grade</small><strong class="gname">${g.name}</strong><span class="xpbar"><i style="width:${Math.round(g.frac * 100)}%"></i></span><span>${g.xp} pts${g.next ? ` · ${g.toNext} avant « ${g.next} »` : ''}</span></div>
+      <div class="hstat"><small>Séances</small><strong>${hist.length}</strong><span>au total</span></div>
+      <div class="hstat"><small>Série</small><strong>${streak(hist)}</strong><span>record : ${plural(bestStreak(hist), 'jour')}</span></div></section>
+    <h2>Badges <small class="sub">${bs.filter(b => b.got).length} / ${bs.length}</small></h2>
+    <ul class="badges">${bs.map(b => `<li class="${b.got ? 'got' : ''}"><span class="medal" aria-hidden="true"></span><b>${b.name}</b><small>${b.desc}</small></li>`).join('')}</ul>
+    <p class="sub">Pour chaque épreuve : l'évolution du score au niveau utilisé en dernier, le taux de réussite et le temps moyen par question (30 dernières séances de ce niveau).</p>
+    ${blocks.join('') || '<p>Pas encore de séance : lance la <a href="#/jour">séance du jour</a>.</p>'}
+    ${never.length ? `<p class="sub">Jamais essayées : ${never.map(m => `<a href="#/m/${m.id}">${m.name}</a>`).join(', ')}.</p>` : ''}
+    <p><a href="#/donnees">Sauvegarder ou transférer mes données →</a></p>`;
 }
 
 function showData() {

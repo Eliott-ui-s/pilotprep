@@ -2,7 +2,12 @@
 import { genGrid, pickSize } from '../gen/attention.js';
 
 export default {
-  id: 'attention', name: 'Attention',
+  id: 'attention', name: 'Attention', phase: 'cso',
+  tips: [
+    "Balaye ligne par ligne, de gauche à droite, comme pour lire, et compte à voix basse.",
+    "Pour b, d, p, q : regarde d'abord si la boucle est en haut ou en bas, puis à gauche ou à droite.",
+    "Ne reviens pas en arrière : si tu perds le fil, termine la ligne et reprends au début de la suivante."
+  ],
   desc: 'Compter une lettre cachée parmi des lettres presque identiques.',
   intro: 'Compte combien de fois la cible apparaît dans la grille. 8 grilles en 2 min 30. Balaye ligne par ligne, sans revenir en arrière.',
   better: 'high', fmt: s => s == null ? '—' : s + ' justes',

@@ -25,7 +25,12 @@ function cubeSVG(state, width, label) {
 }
 
 export default {
-  id: 'cubeseq', name: 'Suite de cubes',
+  id: 'cubeseq', name: 'Suite de cubes', phase: 'cso',
+  tips: [
+    "Compare les étapes 1 et 2 : quelle face est passée où ? Tu connais alors le quart de tour.",
+    "Une face qui reste en place (en haut, par exemple) indique l'axe de rotation.",
+    "Méfie-toi des dessins où la gauche et la droite sont échangées : c'est un miroir, impossible en tournant."
+  ],
   desc: 'Un cube tourne pas à pas : trouver la position suivante.',
   intro: 'À chaque étape, le cube fait le même quart de tour. Trouve la 4e position parmi les propositions. Méfie-toi des images en miroir. 12 questions en 5 minutes.',
   better: 'high', fmt: s => s == null ? '—' : s + ' justes',
