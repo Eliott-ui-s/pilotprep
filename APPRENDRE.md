@@ -65,7 +65,7 @@ Les pulsations ω et les phases φ sont tirées au hasard. Chaque sinus est liss
 ## 5. Sauvegarde et hors ligne
 
 - **localStorage** : un petit espace de stockage du navigateur, propre à chaque site, qui garde du texte même après fermeture. On y range l'historique en **JSON** (`JSON.stringify` transforme un objet en texte, `JSON.parse` fait l'inverse). Tout est dans un `try { … } catch` car le stockage peut être interdit (navigation privée).
-- **Service worker** (`sw.js`) : un script que le navigateur garde à part et qui intercepte les requêtes. Il répond avec une copie en cache s'il en a une, et met cette copie à jour en arrière-plan. Résultat : une fois l'app ouverte une fois, elle marche sans réseau.
+- **Service worker** (`sw.js`) : un script que le navigateur garde à part et qui intercepte les requêtes. Il essaie d'abord le réseau et range une copie de chaque fichier reçu ; sans réseau, il répond avec cette copie. Résultat : une fois l'app ouverte une fois, elle marche sans réseau.
 - **Manifeste** (`manifest.webmanifest`) : nom, icônes et couleurs utilisés quand on « ajoute l'app à l'écran d'accueil ».
 
 ---
@@ -73,3 +73,23 @@ Les pulsations ω et les phases φ sont tirées au hasard. Chaque sinus est liss
 ## 6. Les icônes : un PNG fabriqué à la main (`tools/make-icons.js`)
 
 Une image est un tableau de pixels, chacun ayant trois nombres (rouge, vert, bleu) entre 0 et 255. Pour chaque pixel, on teste s'il est dans l'un des trois losanges du cube avec l'algorithme du **nombre de croisements** : on trace une demi-droite horizontale depuis le point ; si elle coupe le bord du polygone un nombre *impair* de fois, le point est dedans. Le fichier PNG est ensuite écrit octet par octet (en-tête, données compressées, somme de contrôle CRC).
+
+---
+
+## 7. Calcul mental : fabriquer des calculs « qui tombent juste » (`js/gen/calc.js`)
+
+L'astuce : **on choisit d'abord le résultat**, puis on construit la question.
+- Division : on tire le diviseur *b* et le quotient *q*, et on affiche *(b × q) ÷ b*. Le résultat est forcément *q*, un entier.
+- Pourcentage : *p % de N* = *p × N / 100*. Si *N* est un multiple de 20, alors *p × N / 100 = p × (N/20) / 5*… pour que ce soit entier quel que soit *p* multiple de 5, il suffit que *N* soit multiple de 20 (car *5 × 20 = 100*).
+- Fraction : *a/b de N* = *a × N / b*, entier si *N* est un multiple de *b*.
+- Estimation (« à 10 % près ») : une réponse *x* est acceptée si |*x* − valeur exacte| ≤ 0,1 × |valeur exacte|. C'est une **erreur relative** d'au plus 10 %. Méthode : arrondir chaque nombre à un ou deux chiffres significatifs (487 × 21 ≈ 500 × 20 = 10 000 ; valeur exacte 10 227 : écart 2 %).
+
+Les tests recalculent chaque question à partir de son écriture (`expr`) pour vérifier la réponse.
+
+## 8. Codage : une bijection (`js/gen/codage.js`)
+
+Le tableau associe 9 symboles à 9 chiffres : chaque symbole a un chiffre, et chaque chiffre un seul symbole. En maths, c'est une **bijection** entre deux ensembles de même taille. Pour la tirer au hasard : on mélange la liste des symboles, on mélange la liste 1…9, et on les associe case par case. Il y a 9! = 362 880 tableaux possibles pour un même choix de symboles.
+
+## 9. Attention : une probabilité par case (`js/gen/attention.js`)
+
+Chaque case contient la cible avec une probabilité *p* (entre 12 % et 28 %), sinon un caractère voisin. Le nombre de cibles suit alors une **loi binomiale** B(*n*, *p*) : pour une grille de 48 cases et *p* = 0,2, on en attend en moyenne *n·p* ≈ 9,6. Les caractères choisis sont des images les uns des autres par **symétrie** : b ↔ d (miroir gauche-droite), b ↔ p (miroir haut-bas), b ↔ q (demi-tour). C'est ce qui rend l'exercice difficile.

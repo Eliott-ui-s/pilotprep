@@ -18,6 +18,6 @@ Chaque fois qu'un choix n'était pas évident, j'ai pris le plus simple et je le
 - **Séance du jour** : moyenne du taux sur les 5 dernières séances de chaque module ; un module jamais essayé passe en priorité ; à égalité, tirage au hasard.
 - **Records par niveau** quand un module a des niveaux (sinon un record « débutant » écraserait tout).
 - **Après une réponse** : si c'est juste, on enchaîne tout seul ; si c'est faux (ou s'il y a une explication à lire, comme pour les suites), il faut appuyer sur « Suivant ». Le chrono continue de tourner.
-- **Hors ligne** : le service worker applique « stale-while-revalidate » à tous les fichiers de l'app et aux polices Google. Pas de liste de fichiers à tenir à jour : tous les modules sont importés au premier lancement, donc mis en cache.
+- **Hors ligne** : le service worker va d'abord chercher la version à jour sur le réseau (pour que les mises à jour arrivent tout de suite) et garde une copie de chaque fichier pour le mode hors ligne ; les polices Google sont servies depuis le cache. Pas de liste de fichiers à tenir à jour : tous les modules sont importés au premier lancement, donc mis en cache.
 - **Thème** : suit le réglage du téléphone via `prefers-color-scheme` (plutôt que `light-dark()`, pour marcher sur des iPhone moins récents).
 - **Identité Git** : aucune n'était configurée. J'ai mis, pour ce dépôt seulement, le nom « Eliott » et une adresse e-mail neutre `eliott@users.noreply.github.com` (pour ne pas publier ta vraie adresse sur GitHub). Tu peux la changer : `git config user.email "…"`.

@@ -1,9 +1,9 @@
 // Service worker : un petit programme que le navigateur garde en arrière-plan.
 // Il intercepte les requêtes de l'app pour pouvoir répondre depuis un cache,
 // ce qui permet d'utiliser l'app hors ligne.
-// Stratégie « stale-while-revalidate » : on répond tout de suite avec la copie
-// en cache (si elle existe) et on va chercher en parallèle la version à jour
-// pour la prochaine fois. Tous les fichiers JS étant importés au premier
+// Stratégie : « réseau d'abord » pour les fichiers de l'app (copie gardée en cache),
+// et repli sur cette copie quand il n'y a pas de réseau.
+// Tous les fichiers JS étant importés au premier
 // lancement, ils sont tous mis en cache dès la première visite.
 
 const CACHE = 'pilotprep-v1';
@@ -30,7 +30,10 @@ self.addEventListener('fetch', e => {
     const fresh = fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
       return res;
-    }).catch(() => cached);
-    return cached || fresh;
+    });
+    // Fichiers de l'app : réseau d'abord (les mises à jour arrivent tout de suite),
+    // cache si hors ligne. Polices : cache d'abord (elles ne changent jamais).
+    if (fonts) return cached || fresh;
+    return fresh.catch(() => cached || Response.error());
   }));
 });

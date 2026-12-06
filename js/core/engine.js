@@ -161,6 +161,7 @@ function runQuiz(el, mod, level, cfg, finish) {
   ch.onclick = e => { const b = e.target.closest('.choice'); if (b) answer(+b.dataset.k); };
   nextb.onclick = () => (cfg.n && i >= cfg.n) ? end() : show();
   $('.qstop').onclick = end;
+  mod.start?.(level); // préparation propre à une partie (ex. : nouveau tableau de codage)
   show();
   return stop;
 }

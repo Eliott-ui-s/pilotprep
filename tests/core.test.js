@@ -28,10 +28,9 @@ test('shuffle garde les mêmes éléments ; seeded est reproductible', () => {
   assert.equal(a(), b());
   setRandom(Math.random);
 });
-test('calcul : réponses entières justes', () => times(1000, () => {
+test('calcul (niveau par défaut) : réponses justes', () => times(1000, () => {
   const q = genCalc();
-  const expr = q.text.replace('×', '*').replace('÷', '/').replace('−', '-');
-  assert.equal(Function('return ' + expr)(), q.answer);
+  assert.equal(Function('return ' + q.expr)(), q.answer);
 }));
 
 const mods = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id }));
