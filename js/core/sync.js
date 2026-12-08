@@ -7,6 +7,7 @@
 // donc par avoir les mêmes séances, quel que soit l'ordre des synchronisations.
 import { SUPABASE_URL, SUPABASE_KEY } from '../config.js';
 import * as store from './store.js';
+import { mergeLearn } from './srs.js';
 
 export const enabled = () => !!(SUPABASE_URL && SUPABASE_KEY);
 const SKEY = 'pilotprep.session', LKEY = 'pilotprep.lastsync';
@@ -27,7 +28,11 @@ export function mergeData(local, remote) {
   const hist = [...map.values()].sort((a, b) => cmp(a.d, b.d) || cmp(a.m, b.m)).slice(-3000);
   const lt = local?.prefsAt || 0, rt = remote?.prefsAt || 0;
   const [older, newer] = lt >= rt ? [remote?.prefs, local?.prefs] : [local?.prefs, remote?.prefs];
-  return { hist, prefs: { ...(older || {}), ...(newer || {}) }, prefsAt: Math.max(lt, rt) };
+  const prefs = { ...(older || {}), ...(newer || {}) };
+  // Partie « Apprendre » (clés « L.… ») : fusion carte par carte, la réponse la plus récente gagne.
+  // Ainsi, des cartes révisées sur deux appareils hors ligne ne s'effacent jamais l'une l'autre.
+  for (const k of Object.keys(prefs)) if (k.startsWith('L.')) prefs[k] = mergeLearn(older?.[k], newer?.[k]);
+  return { hist, prefs, prefsAt: Math.max(lt, rt) };
 }
 
 /** Lit la partie centrale d'un jeton JWT (« en-tête.contenu.signature », en base64url). */

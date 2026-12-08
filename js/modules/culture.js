@@ -10,7 +10,7 @@ export default {
     'Connais les appareils de l\'ALAT (Tigre, Caïman, Gazelle, Cougar, Guépard) et leur rôle : c\'est aussi utile pour l\'entretien.',
     'Situe les régiments sur une carte de France : cela se retient beaucoup mieux qu\'une liste.',
     'Suis l\'actualité de l\'ALAT sur le site officiel de l\'armée de Terre (defense.gouv.fr/terre).',
-    'Pour l\'identification d\'aéronefs (photos), entraîne-toi avec les photos officielles du ministère : l\'app ne peut pas les reproduire.',
+    'Pour l\'identification d\'aéronefs sur photos, va dans <a href="#/apprendre/reconnaissance">Apprendre → Reconnaissance d\'aéronefs</a>, puis complète avec les photos officielles des armées.',
   ],
   explainAlways: true,
   better: 'high', fmt: s => s == null ? '—' : s + ' justes',

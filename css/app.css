@@ -313,3 +313,69 @@ input:focus-visible, select:focus-visible { outline: 3px solid var(--sky); outli
 
 .note { font-size: 14px; color: var(--mute); margin: 0; max-width: 70ch; }
 .hide { display: none !important; }
+
+/* ---------- Apprendre : cours et cartes ---------- */
+.learnlink { display: grid; gap: 2px; margin: 12px 0 18px; padding: 14px 18px; max-width: 520px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none; }
+.learnlink strong { font: 600 22px "Barlow Condensed", sans-serif; }
+.learnlink span { color: var(--mute); font-size: 15px; }
+.lbar { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.lbar i { display: block; height: 100%; background: var(--ok); border-radius: 3px; }
+.lstat { display: grid; gap: 6px; max-width: 520px; margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.lstat .lbar { margin: 0; height: 8px; }
+.mod .due { color: var(--acc); font-weight: 600; }
+.sub.small, .small { font-size: 14px; }
+.setup .row + .sub { margin-top: 10px; }
+
+/* Cours */
+.lesson { max-width: 70ch; margin-top: 8px; }
+.lesson h2 { margin-top: 30px; }
+.lesson p, .lesson li { max-width: 66ch; }
+.lesson li { margin: 6px 0; }
+.lesson a:not(.btn) { color: var(--sky); }
+.ltab { border-collapse: collapse; width: 100%; max-width: 640px; margin: 8px 0 14px; font-size: 15px; }
+.ltab th, .ltab td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ltab th { font-weight: 600; white-space: nowrap; width: 1%; }
+.ltab thead th { color: var(--mute); font-weight: 500; }
+.ltab.num td { font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .ltab th { white-space: normal; width: 34%; } }
+.alpha { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; margin: 8px 0 12px; }
+.alpha span { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.alpha b { font: 600 20px "Barlow Condensed", sans-serif; color: var(--acc); min-width: 1ch; }
+
+/* Grille des tables : couleur = boîte de la carte */
+.tgrid-wrap { overflow-x: auto; margin: 4px 0 6px; }
+.tgrid { border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; font-size: 13px; }
+.tgrid th { font: 600 14px "Barlow Condensed", sans-serif; color: var(--mute); padding: 0 4px; }
+.tgrid td { width: 30px; height: 26px; text-align: center; border-radius: 4px; }
+.b-1 { background: var(--panel); color: var(--mute); }
+.b0 { background: rgba(214, 48, 36, .2); }
+.b1, .b2 { background: rgba(240, 180, 0, .32); }
+.b3 { background: rgba(20, 160, 90, .3); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--mute); margin: 0 0 14px; }
+.legend span { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); margin-right: -4px; }
+
+/* Séance de cartes */
+.lq.prob { font-size: 21px; font-weight: 500; }
+.lans { font: 600 clamp(24px, 6vw, 36px)/1.15 "Barlow Condensed", sans-serif; margin: 4px 0 10px; color: var(--ok); overflow-wrap: anywhere; }
+.lx { color: var(--mute); font-weight: 400; }
+.lin { width: 8em !important; }
+.missed, .allcards ul { list-style: none; padding: 0; margin: 8px 0 14px; display: grid; gap: 4px; max-width: 640px; }
+.missed li, .allcards li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.missed b, .allcards b { text-align: right; }
+.allcards { margin-top: 28px; max-width: 640px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+.allcards summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.allcards li.b3 b { color: var(--ok); }
+
+/* Reconnaissance d'aéronefs */
+.lphoto { margin: 4px 0 8px; }
+.lphoto img { display: block; width: 100%; max-width: 640px; aspect-ratio: 3 / 2; object-fit: contain; border-radius: 12px; background: var(--line); }
+.acgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 8px 0 16px; }
+.ac { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+.ac img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: var(--line); }
+.ac figcaption { display: grid; gap: 4px; padding: 10px 12px 12px; font-size: 15px; }
+.ac figcaption b { font: 600 22px "Barlow Condensed", sans-serif; }
+.ac small { color: var(--mute); }
+.ac .cred, .credits { font-size: 12px; color: var(--mute); }
+.ac .cred a, .credits a { color: var(--mute); }
+.credits { padding-left: 1.2em; columns: 2 260px; }
+.credits li { break-inside: avoid; margin: 2px 0; }

@@ -3,6 +3,7 @@
 //   #/m/<id>      un module
 //   #/jour        séance du jour
 //   #/sim/<id>    simulation complète (cso ou secma)
+//   #/apprendre   cours et cartes à mémoriser (js/pages/apprendre.js)
 //   #/parcours    étapes de la sélection, conseils, entretien
 //   #/sport       Luc Léger, maintien, tractions
 //   #/progres     graphiques, badges
@@ -19,6 +20,7 @@ import { streak, bestStreak, lastDays, totalXP, xpOf, grade, badges, readiness, 
 import { showParcours } from './pages/parcours.js';
 import { showSport } from './pages/sport.js';
 import { showCompte, syncLine } from './pages/compte.js';
+import { showApprendre } from './pages/apprendre.js';
 import * as sync from './core/sync.js';
 
 const app = document.getElementById('app');
@@ -53,11 +55,12 @@ function route() {
   window.scrollTo(0, 0);
   const [, a, b] = (location.hash.slice(1) || '/').split('/');
   current = a || '';
-  const tab = ['parcours', 'sport', 'progres', 'donnees', 'compte'].includes(a) ? (a === 'donnees' || a === 'compte' ? 'progres' : a) : '';
+  const tab = ['apprendre', 'parcours', 'sport', 'progres', 'donnees', 'compte'].includes(a) ? (a === 'donnees' || a === 'compte' ? 'progres' : a) : '';
   document.querySelectorAll('.tabbar a').forEach(l => l.dataset.r === tab ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'));
   if (a === 'm' && byId[b]) return showModule(byId[b]);
   if (a === 'jour') return showSeries('jour');
   if (a === 'sim' && SIMS[b]) return showSeries(b);
+  if (a === 'apprendre') { cleanup = showApprendre(app, b, { before: () => badges(store.entries(), badgeCtx()), reward: rewardHTML }); return; }
   if (a === 'parcours') { cleanup = showParcours(app, MODS); return; }
   if (a === 'sport') { cleanup = showSport(app); return; }
   if (a === 'progres') return showProgress();
@@ -99,6 +102,8 @@ function showHome() {
     s ? `Entraîne-toi aujourd'hui pour passer à ${s + 1} jours d'affilée.` : 'Une séance aujourd\'hui pour lancer une nouvelle série.'}</p>
 
   <a class="daily${dailyDone ? ' done' : ''}" href="#/jour"><small>${dailyDone ? 'Faite aujourd\'hui ✓' : 'Séance du jour'}</small><strong>3 épreuves · environ 10 min</strong><span>Choisies là où tu es le moins à l'aise</span></a>
+
+  <a class="learnlink" href="#/apprendre"><strong>Apprendre les bases</strong><span>Tables, alphabet radio, culture aéronautique, anglais, entretien : cours et cartes à mémoriser.</span></a>
 
   <div class="cal" role="img" aria-label="Entraînements des 4 dernières semaines">${days.map(d => `<i class="${d.n ? (d.n > 2 ? 'l3' : 'l' + d.n) : ''}${d.k === dayKey(new Date()) ? ' today' : ''}" title="${d.k} : ${d.n} séance(s)"></i>`).join('')}</div>
   <p class="callg">4 dernières semaines · record de série : ${plural(bestStreak(hist), 'jour')}</p>
