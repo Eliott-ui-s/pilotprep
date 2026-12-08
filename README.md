@@ -4,11 +4,12 @@ Web app d'entraînement quotidien à la sélection **OSC pilote d'hélicoptère 
 
 - **16 épreuves**, rangées par étape de la sélection :
   - présélection (CSO) : rotation mentale 3D, suite de cubes, comptage de cubes, calcul mental, suites logiques, codage, attention, vocabulaire, anglais ;
-  - sélection à Tours : maths (calculs et problèmes), orientation (horizon artificiel et compas), mémorisation, différences, culture aéronautique ;
+  - SECMA, la sélection ALAT à Tours : maths (calculs et problèmes), orientation (horizon artificiel et compas), mémorisation, différences, culture aéronautique ;
   - simulateur : coordination double ou triple tâche, temps de réaction.
 - **Apprendre** : 16 chapitres (tables, carrés, pourcentages, alphabet radio, radio, hélicoptère, instruments, météo, ALAT, histoire, anglais, français, méthodes des tests, entretiens), chacun avec un cours et des cartes à mémoriser par répétition espacée.
-- **Séance du jour** (tes points faibles) et **simulations complètes** CSO et Tours.
-- **Parcours** : les étapes de la sélection, des conseils, une liste à cocher, un compte à rebours et un entraînement à l'entretien.
+- **Aujourd'hui** : la check-list du jour (cartes à revoir, nouvelles cartes, séance d'épreuves, sport).
+- **Séance du jour** (tes points faibles) et **simulations complètes** du CSO et de la SECMA.
+- **Sélection** : conditions, étapes, détail de chaque épreuve (et où s'y entraîner dans l'app), formation, liste à cocher, compte à rebours et entraînement à l'entretien. Chaque information indique si elle est officielle ou vient d'un site de préparation.
 - **Sport** : bips du Luc Léger, chrono de maintien, carnet de tractions.
 - **Motivation** : série de jours, points et grades, badges, calendrier, progrès par épreuve.
 

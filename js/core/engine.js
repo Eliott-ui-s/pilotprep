@@ -9,6 +9,12 @@
 
 import { addEntry, best } from './store.js';
 import { Countdown } from './timer.js';
+import { freshQuestion, questionSig } from './order.js';
+
+// Questions déjà posées, par module, pendant la visite : une partie évite d'abord celles
+// des parties récentes, et ne repose jamais la même question tant que la banque le permet.
+const MEM = new Map();
+const memOf = id => { if (!MEM.has(id)) MEM.set(id, { run: new Set(), recent: new Set(), last: undefined }); return MEM.get(id); };
 
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt1 = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
@@ -110,9 +116,10 @@ function runQuiz(el, mod, level, cfg, finish) {
     let cur = null, ok = 0, ko = 0, i = 0, tq = 0, waiting = false, over = false, autoT = 0;
     const times = [], t0 = performance.now();
     const timer = cfg.sec ? new Countdown(cfg.sec, l => { $('.qt').textContent = l; }, () => end()) : null;
+    const mem = memOf(mod.id); mem.run = new Set(); mem.last = undefined;
 
     function show() {
-      cur = mod.next(level, i); i++;
+      cur = freshQuestion(() => mod.next(level, i), questionSig, mem); i++;
       $('.qi').textContent = i;
       $('.stem').innerHTML = cur.html;
       fb.textContent = ''; fb.className = 'fb'; after.innerHTML = '';

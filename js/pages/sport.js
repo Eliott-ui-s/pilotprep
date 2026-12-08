@@ -18,7 +18,7 @@ function history() {
 export function showSport(app) {
   const bl = bestOf('sport-leger'), bc = bestOf('sport-chaise'), bt = bestOf('sport-tractions');
   app.innerHTML = `
-  <p class="crumb"><a href="#/">← Accueil</a></p>
+  <p class="crumb"><a href="#/entrainement">← S'entraîner</a></p>
   <h1>Sport</h1>
   <p class="sub">Les épreuves physiques décrites pour la présélection : course navette Luc Léger, tractions et une épreuve de maintien (type « chaise »). Les barèmes officiels ne sont pas publics : demande-les au CIRFA et vise large.</p>
 

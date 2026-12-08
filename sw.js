@@ -6,7 +6,7 @@
 // Tous les fichiers JS étant importés au premier
 // lancement, ils sont tous mis en cache dès la première visite.
 
-const CACHE = 'pilotprep-v3';
+const CACHE = 'pilotprep-v4';
 // Photos de la reconnaissance d'aéronefs : mises en cache dès l'installation, pour marcher hors ligne (≈ 1,8 Mo).
 const AERO = ['tigre', 'caiman', 'gazelle', 'cougar', 'puma', 'caracal', 'guepard', 'colibri', 'fennec', 'panther', 'rafale', 'mirage', 'alphajet', 'a400m']
   .flatMap(k => [1, 2, 3].map(i => `img/aero/${k}-${i}.jpg`));

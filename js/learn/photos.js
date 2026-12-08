@@ -4,6 +4,7 @@
 // Les fichiers sont dans img/aero/<clé>-<n>.jpg.
 
 const LIC = {
+  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
   'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
   'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/',
   'CC BY-SA 2.5': 'https://creativecommons.org/licenses/by-sa/2.5/',
@@ -32,20 +33,20 @@ export const AIRCRAFT = [
     ['2007, Army, AS-532 Cougar, CZY, France, Geilenkirchen - 1010481 (54041875326).jpg', 'CC0', 'Jim van de Burgt'],
     ['COUGAR 14 JUILLET 2018 (29529749208).jpg', 'CC BY-SA 2.0', 'Eric Salard']]],
   ['puma', 'Puma', 'h', 'Armée de Terre (ALAT)', 'Le plus ancien des gros hélicoptères de transport : fuselage plus court que le Cougar, pas de dérive sous la queue, roues et carénages latéraux.', [
-    ['Helicopter SA 330 Puma 001.JPG', 'CC BY-SA 3.0', 'H. Zell'],
+    ['Aerospatiale SA.330B Puma ‘1036 - DAC’ (33526481734).jpg', 'CC BY-SA 2.0', 'Alan Wilson'],
     ['Aérospatiale SA 330B Puma (54871095085).jpg', 'CC BY-SA 4.0', 'Alexandre Prevot'],
-    ['Helicopter SA 330 Puma 003.JPG', 'CC BY-SA 3.0', 'H. Zell']]],
+    ['No.1066 BRW an Aerospatiale SA.330Ba Puma of 5 RHC 7 EHM DAOS based at Pau in the south of France (3218019914).jpg', 'CC BY 2.0', 'Jerry Gunner']]],
   ['caracal', 'Caracal (H225M)', 'h', 'Forces spéciales (4e RHFS), armée de l\'Air', 'Le plus long de la famille Super Puma, rotor à 5 pales, souvent une perche de ravitaillement en vol sur le nez.', [
     ['Airbus H225M Caracal - Dutch special forces future helicopter.jpg', 'CC BY-SA 4.0', 'Defensie Nederland'],
     ['Pan 0003 (4280275694).jpg', 'CC BY-SA 2.0', 'Mathieu Marquer'],
     ['Airbus Helicopters EC725 Caracal.jpg', 'CC BY-SA 4.0', 'Dsgn']]],
-  ['guepard', 'H160M Guépard', 'h', 'Interarmées (futur)', 'Lignes modernes et fluides, Fenestron incliné dans la dérive, double plan horizontal à l\'arrière.', [
-    ['H160M Bourget 2019.jpg', 'CC BY-SA 4.0', 'Gervaisjc'],
+  ['guepard', 'H160M Guépard', 'h', 'Interarmées (futur)', 'Lignes modernes et fluides, Fenestron incliné dans la dérive, double plan horizontal à l\'arrière. Il est très récent : deux photos montrent des H160 de la Marine, de même forme.', [
+    ['French Navy helicopter Airbus Helicopters H160B - F-HBQN-0707.jpg', 'CC BY-SA 4.0', 'Raimond Spekking'],
     ['H160M Marine-003.jpg', 'CC BY-SA 3.0 fr', 'Rama'],
     ['Airbus Helicopters H160M au Salon du Bourget 2025.jpg', 'CC BY 4.0', 'Artvill']]],
-  ['colibri', 'EC120 Colibri', 'h', 'École de l\'ALAT (Dax)', 'Petit hélicoptère d\'école à un moteur, cabine arrondie et vitrée, patins, Fenestron. Les photos montrent des Colibri civils : même forme.', [
+  ['colibri', 'EC120 Colibri', 'h', 'École de l\'ALAT (Dax)', 'Petit hélicoptère d\'école à un moteur, cabine arrondie et vitrée, patins, Fenestron. À Dax, les Colibri de l\'école sont blanc et rouge, comme sur ces photos.', [
     ['Dijon-Darois - Eurocopter EC120 Colibri - 25.jpg', 'CC BY-SA 4.0', 'François de Dijon'],
-    ['Dijon-Darois - Eurocopter EC120 Colibri - 26.jpg', 'CC BY-SA 4.0', 'François de Dijon'],
+    ['AirExpo 2015 - EC120.jpg', 'CC BY-SA 4.0', 'Gyrostat'],
     ['Dijon-Darois - Eurocopter EC120 Colibri - 12.jpg', 'CC BY-SA 4.0', 'François de Dijon']]],
   ['fennec', 'Fennec', 'h', 'Armée de l\'Air, ALAT', 'Petit hélicoptère à patins de la famille Écureuil, rotor à 3 pales et rotor de queue classique (pas de Fenestron : c\'est ce qui le distingue de la Gazelle et du Colibri).', [
     ['Fennec AS555UN 2.jpg', 'CC BY-SA 2.5', 'Eric Gaba (Sting)'],
@@ -60,13 +61,13 @@ export const AIRCRAFT = [
     ['French Air Force Dassault Rafale at Dubai Airshow 2021.jpg', 'CC BY-SA 4.0', 'Mztourist'],
     ['\'113-GU\' French Air Force Dassault Rafale C at Air14, Payerne, Switzerland (Ank Kumar) 10.jpg', 'CC BY-SA 4.0', 'Ank Kumar']]],
   ['mirage', 'Mirage 2000', 'a', 'Armée de l\'Air et de l\'Espace', 'Aile delta pure sans plans canard, un seul réacteur, prises d\'air en demi-cercle de chaque côté du fuselage.', [
-    ['French Air Force Mirage 2000.JPEG', 'Public domain', 'U.S. Air Force, Bethann Hunt'],
+    ['Mirage 2000D (26432497715).jpg', 'CC BY-SA 2.0', 'Rob Schleiffert'],
     ['French Air Force Mirage 2000.jpg', 'Public domain', 'U.S. Air Force, Jonathan Snyder'],
     ['French Air Force Mirage 2000, Trident Juncture 15 (22195753630).jpg', 'CC BY-SA 2.0', 'Allied Joint Force Command Brunssum']]],
   ['alphajet', 'Alpha Jet', 'a', 'Armée de l\'Air (Patrouille de France)', 'Petit biréacteur d\'entraînement, ailes en flèche placées haut, deux places l\'une derrière l\'autre. Bleu-blanc-rouge à la Patrouille de France.', [
     ['Alpha Jet Patrouille de France (3871126530).jpg', 'CC BY-SA 2.0', 'Carlos Menendez San Juan'],
     ['Alpha Jet Patrouille de France (3871126330).jpg', 'CC BY-SA 2.0', 'Carlos Menendez San Juan'],
-    ['Patrouille-de-france-alpha-jet-dessous.jpg', 'CC BY-SA 3.0', 'Nitot']]],
+    ['F-ZJTJ Dassault-Dornier Alpha Jet E (cn E45) Armee de lAir (Dassault). (5644676176).jpg', 'CC BY-SA 2.0', 'Andrew Thomas']]],
   ['a400m', 'A400M Atlas', 'a', 'Armée de l\'Air et de l\'Espace', 'Gros avion de transport : 4 hélices aux pales recourbées, ailes hautes, empennage en T, rampe arrière. Une des photos montre un appareil allemand : même avion.', [
     ['Airbus A400M Atlas of the German Air Force at NATO Days 2026 in Ostrava, 20260919 0949 0588.jpg', 'CC BY 4.0', 'Jakub Hałun'],
     ['Airbus A400M Atlas F-RBAE at Paris Air Show2025 09.jpg', 'CC BY 4.0', 'Ibex73'],
@@ -80,12 +81,15 @@ const credit = (f, lic, who) => `${who} · ${LIC[lic] ? `<a href="${LIC[lic]}" t
 const reconnaissance = {
   id: 'reconnaissance', group: 'aero', name: 'Reconnaissance d\'aéronefs (photos)',
   desc: '14 hélicoptères et avions militaires français, 42 vraies photos.',
-  cards: AIRCRAFT.flatMap(([k, name, g, , tip, files]) => files.map((f, i) => ({
+  // Ordre « en tranches » : la photo 1 de chaque appareil, puis la photo 2…, pour que les
+  // nouvelles cartes d'une séance montrent des appareils différents (et non 3 fois le même).
+  // Les identifiants ne changent pas : la progression déjà faite est gardée.
+  cards: [0, 1, 2].flatMap(i => AIRCRAFT.map(([k, name, g, , tip]) => ({
     id: `p-${k}-${i + 1}`, q: `Photo ${i + 1} : ${name}`, a: name, img: src(k, i), g, x: tip,
   }))),
   lesson: [
-    { h: 'L\'épreuve', html: `<p>À Tours, une épreuve consiste à reconnaître des aéronefs sur photos. On ne te demande pas de tout savoir sur eux, mais de les <b>identifier vite</b>. La méthode : repérer 2 ou 3 <b>signes distinctifs</b> pour chaque appareil, puis t'entraîner sur des photos prises sous différents angles. Les photos de l'épreuve ne sont pas celles-ci : apprends les formes, pas les images.</p>
-      <p class="sub">Liste d'appareils choisie pour l'app (ceux de l'ALAT et les plus connus des autres armées) : vérifie auprès du CIRFA ou des sites de préparation s'il en faut d'autres.</p>` },
+    { h: 'L\'épreuve', html: `<p>À la SECMA (Tours), l'épreuve d'identification est un QCM d'environ 20 minutes : reconnaître des aéronefs sur photos. Selon les sites de préparation, il y a ceux de l'ALAT, mais aussi de la Marine, de l'armée de l'Air et des appareils étrangers. On ne te demande pas de tout savoir sur eux, mais de les <b>identifier vite</b>. La méthode : repérer 2 ou 3 <b>signes distinctifs</b> pour chaque appareil, puis t'entraîner sur des photos prises sous différents angles. Les photos de l'épreuve ne sont pas celles-ci : apprends les formes, pas les images.</p>
+      <p class="sub">Ce chapitre couvre 14 appareils français (l'ALAT et les plus connus des autres armées). Pour les appareils étrangers (par exemple Apache, Chinook, Black Hawk), complète avec les photos officielles des armées.</p>` },
     { h: 'Questions à se poser', html: `<ol><li><b>Hélicoptère ou avion ?</b></li><li>Hélicoptère : <b>gros ou petit</b> ? Rotor de queue <b>classique ou caché dans la dérive (Fenestron)</b> ? <b>Patins ou roues</b> ? Pilotes <b>côte à côte ou l'un derrière l'autre</b> ?</li><li>Avion : <b>un ou deux réacteurs</b> ? <b>Plans canard</b> devant les ailes ? Ailes <b>hautes ou basses</b> ? Hélices ?</li></ol>` },
     { h: 'Les appareils', html: `<div class="acgrid">${AIRCRAFT.map(([k, name, , army, tip, files]) => `<figure class="ac"><img src="${src(k, 0)}" alt="${name}" loading="lazy" width="800" height="533"><figcaption><b>${name}</b> <small>${army}</small><span>${tip}</span><small class="cred">Photo : ${credit(...files[0])}</small></figcaption></figure>`).join('')}</div>` },
     { h: 'Les familles qui se ressemblent', html: `<ul>

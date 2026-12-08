@@ -153,7 +153,7 @@ const entretien = {
       <li>Tu peux prendre une seconde pour réfléchir. « Je ne sais pas » vaut mieux qu'une invention.</li>
       <li>Prépare une ou deux questions à poser à la fin.</li>
       <li>Révise la veille les cartes <a href="#/apprendre/alat">ALAT</a> et l'actualité de la Défense.</li></ul>
-      <p><a class="btn alt" href="#/parcours">S'entraîner avec des questions d'entretien</a></p>` },
+      <p><a class="btn alt" href="#/parcours#entretien">S'entraîner avec des questions d'entretien</a></p>` },
   ],
 };
 

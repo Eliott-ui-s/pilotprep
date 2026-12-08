@@ -66,3 +66,35 @@ Chaque fois qu'un choix n'était pas évident, j'ai pris le plus simple et je le
 - **Hors ligne** : le service worker met les 42 photos en cache dès l'installation (cache `pilotprep-v3`).
 - Quelques photos montrent un appareil étranger ou civil du même modèle (Caracal néerlandais, A400M allemand, Colibri civils) : la forme est la même, et c'est signalé dans les signes distinctifs.
 - Téléchargement fait depuis le navigateur intégré : Wikimedia limite fortement les téléchargements en ligne de commande.
+
+## Refonte pour l'apprentissage (8 décembre 2026)
+- **Compte des cartes** : avant, l'app ne comptait que les cartes « sues » (boîte 3, soit 3 réussites à des jours différents). Après une première séance, le compteur restait donc à 0, et le compte semblait faux. Maintenant, trois états partout : nouvelle, en cours, sue, avec une barre verte et ambre et une explication « comment ça marche ». Les données ne changent pas (clés `L.<chapitre>`).
+- **Pas deux fois la même question de suite** (`js/core/order.js`, testé dans `tests/order.test.js`) :
+  - épreuves : le moteur retient les questions déjà posées dans la partie et les 150 dernières, et en tire une autre ;
+  - cartes : deux cartes qui ont la même réponse ne se suivent pas, et une carte ratée revient environ 3 cartes plus loin, jamais juste après ;
+  - un test de photos montre des appareils tous différents, et les 3 photos d'un même appareil sont réparties dans le chapitre ;
+  - entretien : une question ne revient pas avant que toutes les autres soient sorties.
+- **Photos remplacées** : Puma 1 et 3, Guépard 1, Colibri 2, Alpha Jet 3 et Mirage 1, dont l'angle ou le cadrage montrait mal la forme. Les noms de fichiers et les identifiants de cartes restent les mêmes, donc la progression est gardée.
+- **Navigation en 5 onglets** : Aujourd'hui, Apprendre, S'entraîner (épreuves, séance du jour, simulations, sport), Sélection (l'ancien « Parcours ») et Progrès.
+- **Aujourd'hui** : une check-list dans l'ordre, présentée comme une check-list de vol, avec des pointillés entre l'action et son état. Les 4 étapes sont : revoir les cartes, apprendre de nouvelles cartes, séance d'épreuves, sport 3 fois par semaine. La prochaine étape est en orange.
+- **Mode concentration** : pendant une séance ou une épreuve, l'en-tête et les onglets disparaissent, et un ✕ en haut permet de sortir. Quitter une épreuve n'enregistre rien ; une séance de cartes arrêtée garde les réponses déjà données.
+- **Un chapitre = 3 étapes** :
+  1. lire le cours, avec un sommaire ; la case « lu » est gardée dans `read.<chapitre>` ;
+  2. mémoriser les cartes ;
+  3. se tester.
+- **Séance de cartes** :
+  - les nombres se tapent, et le clavier du téléphone reste ouvert d'une carte à l'autre ;
+  - en test, c'est un QCM sur deux colonnes, dont les pièges viennent du même groupe ;
+  - sinon, une carte à retourner, notée Raté, Hésité ou Su.
+  - Le bilan donne les justes du premier coup, ce qui a changé (cartes passées « en cours » ou « sues ») et les erreurs à retenir, avec la photo pour les aéronefs.
+- **Sélection** : page réécrite après des recherches du 8 décembre 2026 sur sengager.fr, terre.defense.gouv.fr (dont la fiche « Pilotes d'hélicoptère » de l'EALAT) et devenez-pilote.fr. Chaque information porte son origine : « officiel » ou « site de préparation ». Elle contient :
+  - les conditions officielles : 18 à 32 ans, JDC, bac, anglais ;
+  - les qualités recherchées ;
+  - la SECMA à la base aérienne 705 de Tours ;
+  - chaque épreuve du CSO et de la SECMA, avec les épreuves et chapitres de l'app qui la préparent ;
+  - la formation à Coëtquidan, Dax et Le Cannet-des-Maures (les durées diffèrent selon les documents officiels, et la page le dit) ;
+  - les licences CPL(H) et IR(H) ;
+  - la rémunération, citée avec sa date.
+  - La liste à cocher gagne la JDC et le BIA (le BIA est présenté comme un conseil, pas une condition). Ces infos remplacent celles de la version 2 sur les durées et la navigation.
+- **Lien vers une partie de page** : un second `#`, par exemple `#/parcours#entretien`.
+- **Données** : aucune clé n'est renommée. Nouvelles préférences : `read.<chapitre>`, `check.jdc` et `check.bia`. Le cache hors ligne passe à `pilotprep-v4`.

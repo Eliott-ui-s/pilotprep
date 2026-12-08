@@ -25,12 +25,12 @@ export default [
 
 export const PHASES = [
   { id: 'cso', name: 'Présélection (CSO)', desc: 'Tests psychotechniques, anglais et français.' },
-  { id: 'secma', name: 'Sélection ALAT (Tours)', desc: 'Maths, orientation, mémoire, différences, culture.' },
+  { id: 'secma', name: 'SECMA : sélection ALAT (Tours)', desc: 'Maths, orientation, mémoire, différences, culture.' },
   { id: 'simu', name: 'Simulateur et réflexes', desc: 'Coordination, partage de l\'attention, réaction.' },
 ];
 
 // Simulations « jour J » : enchaînement des épreuves dans leur format complet.
 export const SIMS = {
   cso: { name: 'Simulation CSO', ids: ['codage', 'attention', 'vocabulaire', 'rotation', 'cubeseq', 'calc', 'anglais'] },
-  secma: { name: 'Simulation Tours', ids: ['maths', 'orientation', 'memoire', 'differences', 'culture', 'coord'] },
+  secma: { name: 'Simulation SECMA (Tours)', ids: ['maths', 'orientation', 'memoire', 'differences', 'culture', 'coord'] },
 };
